@@ -1,0 +1,2645 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-rain="on">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قانون مور وطاقة الخوادم: بين كفاءة المعالجات والطلب المتزايد على الحوسبة</title>
+
+<!-- ⬇️ السطور اللي بتحتاج إنترنت: خط Cairo + مكتبة AOS للحركة -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet"></noscript>
+<!-- ⬆️ لو مسحت السطور دي الموقع بيشتغل أوفلاين بنفس الشكل (بخط النظام) -->
+
+<script>document.documentElement.className += ' js';</script>
+<!-- بنحط التأثير على <html> بدري قبل ما الصفحة ترسم، عشان ألوانها تطلع صح من أول لحظة -->
+<script>
+(function () {
+  var id = document.documentElement.getAttribute('data-effect') || 'codes';
+  var rain = document.documentElement.getAttribute('data-rain') || 'on';
+  document.documentElement.setAttribute('data-effect', id);
+  document.documentElement.setAttribute('data-rain', rain);
+})();
+</script>
+<noscript><style>[data-aos]{opacity:1!important;transform:none!important}</style></noscript>
+<style>
+  /* ============================================================
+     كل التنسيقات في البلوك ده. عدّل النصوص بس في جسم الصفحة تحت.
+     ============================================================ */
+  :root{
+    /* الألوان */
+    --teal-deep:#0f5f73;
+    --teal:#218da0;
+    --teal-soft:#e8f2f5;
+    --ink:#17243a;
+    --muted:#5b6f7d;
+    --line:#d9e6ea;
+    --paper:#f7fafb;
+
+    /* شبكة الخلفية والدرجات الفاتحة: كلها بتتغير مع التأثير */
+    --grid-a:15,95,115;
+    --grid-b:33,141,160;
+    --sheet:#fff;
+    --soft-2:#e9f1f4;
+    --soft-3:#fbfdfe;
+    --head-line:#b9d5dc;
+    --card-bg:#e8f2f5;   /* لون خلفية الكروت، بيتغيّر مع التأثير */
+
+    /* المسافات: كل المسافات في الصفحة من السلم ده */
+    --sp-1:4px;
+    --sp-2:8px;
+    --sp-3:12px;
+    --sp-4:16px;
+    --sp-5:24px;
+    --sp-6:32px;
+    --sp-7:48px;
+
+    /* أحجام الخط */
+    --fs-meta:13px;
+    --fs-small:14.5px;
+    --fs-body:16.5px;
+    --fs-h2:20px;
+    --fs-h1:clamp(26px,3.8vw,36px);
+
+    --gutter:36px;
+    --radius:8px;
+  }
+
+  /* ===== ألوان الصفحة مع كل تأثير =====
+     نفس عيلة ألوان الهيرو، بس بدرجات فاتحة تفضل مريحة للقراية على الورق الأبيض.
+     الأكواد (الافتراضي) مش محتاج حاجة، ألوانه هي الأصل اللي فوق. */
+  html[data-effect="arabic"], html[data-effect="sand"]{
+    --teal-deep:#7a4413; --teal:#b06a24; --teal-soft:#f8eddd;
+    --line:#e6d6c2; --paper:#fbf4ea; --sheet:#fffdf9;
+    --grid-a:122,68,19; --grid-b:176,106,36;
+    --soft-2:#f4e6d3; --soft-3:#fdf8f1; --head-line:#dcc3a2; --card-bg:#f4e2c8;
+  }
+  html[data-effect="latin"]{
+    --teal-deep:#6a1f38; --teal:#8e2f4d; --teal-soft:#fbe9ef;
+    --line:#ecd3dc; --paper:#fbf4f6; --sheet:#fffcfd;
+    --grid-a:106,31,56; --grid-b:142,47,77;
+    --soft-2:#f6dfe6; --soft-3:#fdf7f9; --head-line:#dcc0cb; --card-bg:#fae0e8;
+  }
+  html[data-effect="waves"]{
+    --teal-deep:#7a5a06; --teal:#9a6b00; --teal-soft:#fdf6dc;
+    --line:#ecdfb6; --paper:#fdfbf0; --sheet:#fffdf5;
+    --grid-a:122,90,6; --grid-b:154,107,0;
+    --soft-2:#f8eec6; --soft-3:#fdfcf4; --head-line:#ddca92; --card-bg:#fbf0c6;
+  }
+  *{box-sizing:border-box}
+
+  /* ===== خلفية الصفحة: شبكة دوائر إلكترونية، CSS بس ===== */
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-size:var(--fs-body);
+    line-height:1.9;
+    font-variant-numeric:tabular-nums;
+    font-family:"Cairo","Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(var(--grid-a),.055) 0 1px, transparent 1px 24px),
+      repeating-linear-gradient(90deg, rgba(var(--grid-a),.055) 0 1px, transparent 1px 24px),
+      repeating-linear-gradient(0deg, rgba(var(--grid-b),.09) 0 1px, transparent 1px 96px),
+      repeating-linear-gradient(90deg, rgba(var(--grid-b),.09) 0 1px, transparent 1px 96px),
+      radial-gradient(rgba(var(--grid-b),.15) 1.5px, transparent 1.5px);
+    background-size:auto,auto,auto,auto,48px 48px;
+  }
+
+  .sheet{
+    max-width:960px;margin:28px auto;background:var(--sheet);
+    border:1px solid var(--line);border-radius:10px;
+    box-shadow:0 10px 30px rgba(var(--grid-a),.07);overflow:hidden;
+  }
+
+  /* ===== شريط اللينكات فوق الكتلة الغامقة ===== */
+  nav.nav{
+    display:flex;flex-wrap:wrap;gap:var(--sp-1);
+    padding:0 var(--gutter);
+    border-bottom:1px solid rgba(255,255,255,.14);
+  }
+  nav.nav a{
+    position:relative;padding:11px var(--sp-3) 13px;font-size:14px;text-decoration:none;
+    color:rgba(255,255,255,.84);
+  }
+  nav.nav a::after{
+    content:"";position:absolute;right:var(--sp-3);left:var(--sp-3);bottom:6px;height:2px;
+    background:currentColor;transform:scaleX(0);transform-origin:right;
+    transition:transform .18s ease;
+  }
+  nav.nav a:hover::after,nav.nav a.on::after{transform:scaleX(1)}
+  nav.nav a.on{color:#fff;font-weight:700}
+
+  /* ===== شريط التنقل ===== */
+  .crumbs{
+    padding:9px var(--gutter);background:var(--teal-soft);border-bottom:1px solid var(--line);
+    font-size:var(--fs-meta);color:var(--muted);
+  }
+  .crumbs a{color:var(--teal-deep);text-decoration:none}
+  .crumbs a:hover{text-decoration:underline}
+  .crumbs .sep{padding:0 var(--sp-2);color:#a9c2c9}
+
+  /* ===== محتوى الكتلة العلوية: عنوان المشروع وبيانات الطالب ===== */
+  .hero{padding:var(--sp-6) var(--gutter) 52px}
+  .hero-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3);margin:0 0 var(--sp-3)}
+  .hero .kicker{margin:0;font-size:12.5px;color:rgba(255,255,255,.78)}
+  .hero .eyebrow{
+    margin:0;font-size:12px;font-weight:700;color:#9fe0ec;
+    border:1px solid rgba(159,224,236,.45);border-radius:999px;padding:3px 10px;line-height:1.6;
+  }
+  .hero h1{margin:0;font-size:var(--fs-h1);line-height:1.3;font-weight:700;color:#fff;
+           text-shadow:0 2px 18px rgba(0,0,0,.45)}
+  .hero .who{margin:var(--sp-3) 0 0;font-size:13px;line-height:1.8;color:rgba(255,255,255,.84)}
+  .hero .main-q{margin:var(--sp-4) 0 0;font-size:16.5px;line-height:1.8;color:rgba(255,255,255,.9);max-width:62ch}
+  /* العناصر اللي بتظهر في الصفحة الرئيسية بس (رقم المشروع والسؤال الرئيسي) */
+  .top .hero-only{display:none}
+  .top.on-home .hero-only{display:block}
+
+  main{padding:var(--sp-6) var(--gutter) var(--sp-7)}
+
+  /* ===== المقدمة ===== */
+  .intro{
+    margin:0 0 var(--sp-6);padding:var(--sp-4) 18px;
+    background:var(--teal-soft);border:1px solid var(--line);border-right:4px solid var(--teal-deep);
+    border-radius:var(--radius);
+  }
+  .intro .label{margin:0 0 var(--sp-2);font-size:12.5px;font-weight:700;color:var(--teal-deep)}
+  .intro p{margin:0 0 var(--sp-2)}
+  .intro p:last-child{margin-bottom:0}
+
+  /* ===== عناوين الأقسام ===== */
+  h2{
+    display:flex;align-items:center;gap:var(--sp-3);
+    margin:0 0 var(--sp-4);padding-bottom:var(--sp-3);
+    font-size:var(--fs-h2);line-height:1.35;font-weight:700;color:var(--teal-deep);
+    border-bottom:1px solid var(--line);
+  }
+  .s-num{
+    flex:0 0 auto;width:28px;height:28px;border:1px solid var(--teal);border-radius:4px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:12.5px;font-weight:700;color:var(--teal-deep);background:var(--teal-soft);
+  }
+  section.sec{margin:0 0 var(--sp-6)}
+  section.sec p{margin:0 0 var(--sp-3)}
+  section.sec p:last-child{margin-bottom:0}
+  .ref{font-size:11.5px;font-weight:700;color:var(--teal);vertical-align:super;padding:0 2px}
+
+  /* ===== كروت الصفحات الخمس ===== */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:var(--sp-4)}
+  .card{
+    --card-ink:var(--ink); --card-muted:var(--muted); --card-accent:var(--teal); --card-rule:var(--line);
+    display:flex;flex-direction:column;padding:18px;
+    background:var(--card-bg);border:1px solid var(--head-line);border-radius:var(--radius);
+    text-decoration:none;color:var(--card-ink);
+    transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+  }
+  .card:hover{transform:translateY(-3px);border-color:var(--teal);box-shadow:0 8px 22px rgba(var(--grid-a),.12)}
+  .card .num{
+    width:30px;height:30px;border-radius:6px;background:var(--sheet);color:var(--teal-deep);
+    font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  }
+  .card .q{margin:var(--sp-3) 0 var(--sp-1);font-size:16.5px;font-weight:700;line-height:1.6}
+  .card .who{margin:0;font-size:var(--fs-meta);color:var(--card-muted)}
+  .card .go{
+    margin-top:auto;padding-top:var(--sp-3);border-top:1px solid var(--card-rule);
+    font-size:var(--fs-meta);font-weight:700;color:var(--card-accent);
+  }
+
+  /* ===== صندوق السؤال الفرعي ===== */
+  .qbox{
+    margin:0 0 var(--sp-6);padding:14px 18px;
+    background:var(--teal-soft);border:1px solid var(--line);border-right:4px solid var(--teal-deep);
+    border-radius:var(--radius);
+  }
+  .qbox .label{margin:0 0 var(--sp-1);font-size:12.5px;font-weight:700;color:var(--teal-deep)}
+  .qbox p{margin:0;font-size:19px;font-weight:700;line-height:1.6;color:#10202f}
+
+  /* ===== صندوق الوسيلة التوضيحية ===== */
+  .visual{border:1px solid var(--line);border-radius:var(--radius);background:var(--soft-3);padding:var(--sp-4) 18px}
+  .cap{margin:var(--sp-2) 0 0;font-size:12.5px;color:var(--muted)}
+  .visual .cap:last-child{margin-bottom:0}
+  .visual .gap{height:var(--sp-5)}
+
+  /* جدول */
+  .tbl-wrap{overflow-x:auto}
+  table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-small);line-height:1.7;background:#fff}
+  table.tbl thead th{
+    padding:10px var(--sp-3);text-align:right;font-size:13.5px;font-weight:700;color:var(--teal-deep);
+    background:var(--teal-soft);border:1px solid var(--line);border-bottom:2px solid var(--head-line);
+  }
+  table.tbl tbody td{padding:10px var(--sp-3);text-align:right;border:1px solid var(--line)}
+  table.tbl .num{text-align:right;font-weight:700;color:var(--teal-deep)}
+
+  /* رسم بياني أعمدة بدون أي مكتبات */
+  .chart{display:grid;gap:var(--sp-4)}
+  .bar-label{margin-bottom:var(--sp-2);font-size:14px;font-weight:600;color:#33455a}
+  .bar-track{height:24px;border-radius:4px;background:var(--soft-2);overflow:hidden}
+  .bar-fill{
+    display:flex;align-items:center;justify-content:flex-end;height:100%;padding:0 10px;
+    background:var(--teal);border-radius:4px;
+  }
+  .bar-val{font-size:12px;font-weight:700;color:#fff;line-height:1;white-space:nowrap}
+
+  /* ===== المصادر ===== */
+  ol.src{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-3)}
+  ol.src li{display:grid;grid-template-columns:26px 1fr;gap:var(--sp-3);align-items:start;
+            font-size:var(--fs-small);line-height:1.8}
+  .src-badge{
+    width:24px;height:24px;margin-top:3px;border-radius:3px;background:var(--teal-deep);
+    color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  }
+  ol.src a{color:var(--teal-deep);text-decoration:none;border-bottom:1px solid #bfd9df}
+  ol.src a:hover{border-bottom-color:var(--teal-deep)}
+
+  /* ===== تذييل المستند ===== */
+  footer{
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--sp-4);
+    padding:var(--sp-3) var(--gutter);
+    border-top:1px solid var(--line);background:var(--teal-soft);
+    font-size:12.5px;color:var(--muted);
+  }
+  footer .f-right{text-align:right}
+  footer .f-mid{color:var(--teal-deep);font-weight:700}
+  footer .f-left{text-align:left}
+
+  /* ===== الحركة: ظهور ناعم وسريع ===== */
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  .hero .eyebrow,.hero h1,.hero .main-q{animation:rise .5s ease-out both}
+  .hero h1{animation-delay:.06s}
+  .hero .main-q{animation-delay:.12s}
+
+  /* AOS: مسافة صغيرة (14px) بدل 100px، والمدة بتتظبط من AOS.init */
+  [data-aos="fade-up"]{transform:translate3d(0,14px,0)}
+  [data-aos].aos-animate{transform:translateZ(0)}
+  /* لو مكتبة الحركة محمّلتش، السطر ده بيخلي كل حاجة تظهر عادي */
+  .no-aos [data-aos]{opacity:1!important;transform:none!important}
+
+  /* الأعمدة بتنمو لما القسم يظهر: AOS بيحط .aos-animate، و --d هو الترتيب */
+  .bar-fill{transition:clip-path .7s cubic-bezier(.2,.7,.3,1);
+            transition-delay:calc(var(--d,0) * 110ms)}
+  .aos-init .bar-fill{clip-path:inset(0 0 0 100%)}
+  .aos-animate .bar-fill{clip-path:inset(0)}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms!important;animation-delay:0ms!important;transition-duration:.001ms!important}
+    [data-aos]{opacity:1!important;transform:none!important}
+    .bar-fill{clip-path:none!important}
+    .rain{display:none!important}
+  }
+
+  /* ===== للموبايل ===== */
+  @media (max-width:680px){
+    .sheet{margin:0;border:0;border-radius:0}
+    .crumbs{padding:9px 18px}
+    main{padding:var(--sp-5) 18px var(--sp-6)}
+    .qbox p{font-size:17px}
+    .visual{padding:var(--sp-3) 14px}
+    footer{grid-template-columns:1fr;gap:var(--sp-1);padding:var(--sp-3) 18px}
+    footer .f-left,footer .f-right{text-align:right}
+  }
+
+  /* ===== للطباعة على A4 ===== */
+  @page{size:A4;margin:14mm 13mm}
+  @media print{
+    *{animation:none!important;transition:none!important}
+    [data-aos]{opacity:1!important;transform:none!important}
+    .bar-fill{clip-path:none!important}
+    body{background:#fff;font-size:10.5pt;line-height:1.62}
+    body::before{display:none}
+    .sheet{max-width:none;margin:0;border:0;border-radius:0;box-shadow:none}
+    .hero h1{font-size:19pt}
+    .hero .main-q{margin-top:8px;font-size:10.5pt}
+    .intro{padding:10px 14px;margin-bottom:14px}
+    .cards{grid-template-columns:repeat(3,1fr);gap:8px}
+    .card{padding:10px 12px}
+    main{padding:14px 20px 16px}
+    .qbox{padding:10px 14px;margin-bottom:14px}
+    .qbox p{font-size:13pt}
+    h2{font-size:13.5pt;margin-bottom:8px;padding-bottom:6px;break-after:avoid}
+    section.sec{margin-bottom:12px}
+    .visual{padding:8px 14px}
+    .visual .gap{height:10px}
+    .chart{gap:8px}
+    .bar-label{margin-bottom:3px;font-size:9pt}
+    table.tbl{font-size:10pt}
+    table.tbl thead th,table.tbl tbody td{padding:6px 8px}
+    .bar-track{height:12px}
+    ol.src li{font-size:9.8pt;line-height:1.6}
+    footer{padding:6px 20px;font-size:9pt}
+    section.sec,.qbox,.visual,table.tbl,ol.src li,.card{break-inside:avoid}
+  }
+
+  /* ===== الكتلة العلوية الغامقة: اللينكات والعنوان فوق كانفاس متحرك ===== */
+  .hero-img{position:relative;overflow:hidden;background:#05161d;border-bottom:1px solid #0d3c4a}
+  .hero-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:0}
+  .hero-img::after{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:
+      linear-gradient(to left,rgba(5,26,33,.88) 0%,rgba(5,26,33,.74) 36%,rgba(5,26,33,.24) 80%,rgba(5,26,33,.08) 100%),
+      linear-gradient(180deg,rgba(5,26,33,.42) 0%,rgba(5,26,33,.05) 58%,rgba(5,26,33,.26) 100%);
+  }
+  .hero-img>*:not(.hero-canvas){position:relative;z-index:2}
+  @media (max-width:680px){
+    .hero{padding:var(--sp-5) 18px var(--sp-6)}
+    nav.nav{padding:0 8px}
+    nav.nav a{padding:10px 10px 12px}
+  }
+  @media print{
+    .hero-canvas{display:none}
+    .hero-img{background:var(--teal-deep);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .hero-img::after{display:none}
+    nav.nav{padding:0 20px}
+    .hero{padding:12px 20px 14px}
+  }
+
+  /* ===== خلفية كارت: صورة بتتحط من وضع التعديل =====
+     نفس فكرة الهيرو: الصورة بتبان واضحة في الجزء الفاضي، وطبقة غامقة
+     متدرجة تحت الكتابة عشان تفضل مقروءة، والكتابة بتبقى بيضا. */
+  .card{position:relative;overflow:hidden;background-size:cover;background-position:center}
+  .card.has-bg{
+    --card-ink:#fff; --card-muted:rgba(255,255,255,.85);
+    --card-accent:#fff; --card-rule:rgba(255,255,255,.32);
+    border-color:rgba(255,255,255,.38);
+  }
+  .card.has-bg::before{
+    content:"";position:absolute;inset:0;z-index:0;
+    background:
+      linear-gradient(to left,rgba(5,26,33,.92) 0%,rgba(5,26,33,.84) 40%,rgba(5,26,33,.46) 74%,rgba(5,26,33,.12) 100%),
+      linear-gradient(180deg,rgba(5,26,33,.34) 0%,rgba(5,26,33,.10) 55%,rgba(5,26,33,.40) 100%);
+  }
+  .card.has-bg .num{background:rgba(255,255,255,.95);color:#10202f;box-shadow:0 2px 8px rgba(0,0,0,.28)}
+  .card.has-bg .go{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+  .card.has-bg:hover{border-color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.38)}
+  .card>*{position:relative;z-index:1}
+  /* على الموبايل الكارت ضيّق والكتابة بتاخد العرض كله، فبنغمّق أكتر */
+  @media (max-width:560px){
+    .card.has-bg::before{
+      background:
+        linear-gradient(to left,rgba(5,26,33,.90) 0%,rgba(5,26,33,.84) 55%,rgba(5,26,33,.66) 100%),
+        linear-gradient(180deg,rgba(5,26,33,.34) 0%,rgba(5,26,33,.16) 55%,rgba(5,26,33,.40) 100%);
+    }
+  }
+
+  .top.has-media::after{
+    background:
+      linear-gradient(to left,rgba(5,26,33,.92) 0%,rgba(5,26,33,.82) 40%,rgba(5,26,33,.42) 78%,rgba(5,26,33,.24) 100%),
+      linear-gradient(180deg,rgba(5,26,33,.55) 0%,rgba(5,26,33,.16) 55%,rgba(5,26,33,.34) 100%);
+  }
+
+  /* ===== نسخة الملف الواحد: صفحة واحدة ظاهرة في المرة ===== */
+  .page{display:block}
+  .js .page{display:none}
+  .js .page.on{display:block}
+  .page{animation:none}
+  @media print{.js .page{display:none}.js .page.on{display:block}}
+
+  /* ===== طباعة المشروع كله في PDF واحد =====
+     الزرار بيحوّل الملف لوضع "طباعة الكل" لحظة الطباعة بس: الست صفحات
+     بيظهروا ورا بعض بالترتيب (الرئيسية ثم 1..5)، وكل صفحة بعد الأولى
+     بتبدأ في ورقة جديدة. الشاشة مش بتتغير، والوضع ده بيأثر على الطباعة بس. */
+  @media print{
+    html.print-all .page{display:block!important}
+    html.print-all .page+.page{break-before:page}
+    html.print-all .top .hero-only{display:block!important}
+    /* على الورق شريط اللينكات بيبان محايد، والرئيسية هي اللي عليها الخط */
+    html.print-all nav.nav a.on{color:rgba(255,255,255,.84);font-weight:400}
+    html.print-all nav.nav a.on::after{transform:scaleX(0)}
+    html.print-all nav.nav a[data-go="home"]{color:#fff;font-weight:700}
+    html.print-all nav.nav a[data-go="home"]::after{transform:scaleX(1)}
+    .rain,.card-tools,.hero-tools{display:none!important}
+  }
+  /* ===== خلفية الهيرو: صورة أو فيديو (بتتحط من وضع التعديل) =====
+     القواعد دي في الستايل الأساسي مش في ستايل التعديل، عشان تفضل موجودة
+     في نسخة "حفظ نسخة" كمان. ولازم تكون بعد قاعدة .hero-img>* عشان تكسبها. */
+  .hero-img>.hero-media{position:absolute;inset:0;width:100%;height:100%;
+                        object-fit:cover;z-index:0;display:block}
+  .top.has-media .hero-canvas{display:none}
+  .top.has-media::after{
+    background:
+      linear-gradient(to left,rgba(5,26,33,.92) 0%,rgba(5,26,33,.82) 40%,rgba(5,26,33,.42) 78%,rgba(5,26,33,.24) 100%),
+      linear-gradient(180deg,rgba(5,26,33,.55) 0%,rgba(5,26,33,.16) 55%,rgba(5,26,33,.34) 100%);
+  }
+  /* الفيديو غالبه فاتح، فبنزوّد الطبقة الغامقة شوية عشان الكتابة تفضل مقروءة */
+  .top.has-video::after{
+    background:
+      linear-gradient(to left,rgba(5,26,33,.95) 0%,rgba(5,26,33,.88) 40%,rgba(5,26,33,.55) 78%,rgba(5,26,33,.34) 100%),
+      linear-gradient(180deg,rgba(5,26,33,.66) 0%,rgba(5,26,33,.28) 55%,rgba(5,26,33,.44) 100%);
+  }
+  /* ===== زرار الطباعة =====
+     ده في الستايل الأساسي مش ستايل التعديل، عشان يفضل موجود في نسخة "حفظ نسخة".
+     وبيختفي وقت الطباعة نفسها فمش بيطلع على الورق. */
+  #print-bar{position:fixed;left:14px;bottom:14px;z-index:8999;direction:rtl}
+  #print-bar button{
+    font-family:inherit;font-size:13px;line-height:1;cursor:pointer;font-weight:700;
+    padding:9px 14px;border-radius:999px;border:1px solid var(--line);
+    background:var(--teal-soft);color:var(--teal-deep);
+    box-shadow:0 6px 18px rgba(var(--grid-a),.16);
+  }
+  #print-bar button:hover{background:var(--sheet)}
+  @media print{#print-bar{display:none!important}}
+
+  /* في الطباعة بنرجّع الكارت الفاتح والكتابة الغامقة، عشان لو الطابعة
+     مش بتطبع الخلفيات يفضل مقروء على الورق. */
+  @media print{
+    .card.has-bg{
+      --card-ink:var(--ink); --card-muted:var(--muted);
+      --card-accent:var(--teal); --card-rule:var(--line);
+      border-color:var(--head-line);
+    }
+    .card.has-bg::before{
+      background:linear-gradient(180deg,rgba(255,255,255,.965) 0%,rgba(255,255,255,.94) 55%,rgba(255,255,255,.90) 100%);
+    }
+    .card.has-bg .num{background:var(--sheet);color:var(--teal-deep);box-shadow:none}
+    .card.has-bg:hover{box-shadow:none;border-color:var(--head-line)}
+  }
+
+</style>
+<style id="edit-style">
+  /* ===== وضع التعديل: شريط صغير في ركن الشاشة ===== */
+  #edit-bar{position:fixed;left:14px;bottom:14px;z-index:9000;display:flex;gap:4px;
+            direction:rtl;font-family:inherit;background:#fff;border:1px solid var(--line);
+            border-radius:999px;padding:4px;box-shadow:0 6px 18px rgba(var(--grid-a),.16);
+            opacity:.85;transition:opacity .2s}
+  #edit-bar:hover,#edit-bar:focus-within{opacity:1}
+  #edit-bar button{font-family:inherit;font-size:13px;line-height:1;cursor:pointer;
+            border:0;background:transparent;color:var(--muted);padding:8px 12px;
+            border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+  #edit-bar .dot{width:7px;height:7px;border-radius:50%;background:var(--line)}
+  #edit-bar button[aria-pressed="true"]{background:var(--teal-soft);color:var(--teal-deep)}
+  #edit-bar button[aria-pressed="true"] .dot{background:var(--teal)}
+  #edit-save{color:var(--teal-deep)}
+  #edit-effect{font-family:inherit;font-size:13px;line-height:1;cursor:pointer;
+    padding:7px 8px;border-radius:9px;border:1px solid var(--line);background:#fff;
+    color:var(--ink);max-width:8.5em}
+  /* الإطار المتقطع بيبان بس وقت التعديل */
+  body.editing [contenteditable]{outline:1px dashed rgba(var(--grid-b),.55);outline-offset:4px;border-radius:3px}
+  body.editing [contenteditable]:focus{outline:1px solid var(--teal);background:rgba(var(--grid-b),.05)}
+  #edit-toast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:9001;
+            max-width:88vw;background:#17243a;color:#fff;font-family:inherit;font-size:13px;
+            line-height:1.7;padding:9px 14px;border-radius:8px;direction:rtl;
+            box-shadow:0 8px 20px rgba(0,0,0,.22)}
+  /* أزرار خلفية الهيرو */
+  .hero-tools{display:flex;align-items:flex-start;gap:6px}
+  .hero-tools button{
+    font-family:inherit;font-size:12px;line-height:1;padding:6px 10px;border-radius:999px;
+    background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.5);color:#0f5f73;cursor:pointer;
+  }
+  #edit-new{color:#8a5a1f}
+
+  /* أزرار خلفية الكارت: بتظهر في وضع التعديل بس */
+  .card-tools{position:absolute;top:8px;left:8px;z-index:3;display:flex;gap:6px}
+  .card-tools button{
+    font-family:inherit;font-size:12px;line-height:1;padding:6px 10px;border-radius:999px;
+    background:rgba(255,255,255,.94);border:1px solid var(--line);color:var(--teal-deep);cursor:pointer;
+  }
+  .card-tools .card-bg-clear{color:var(--muted)}
+
+  /* في الطباعة مفيش شريط ولا إطارات متقطعة */
+  @media print{#edit-bar,#edit-toast{display:none!important}
+               body.editing [contenteditable]{outline:none!important;background:none!important}}
+
+  /* أزرار خلفية الهيرو: absolute لازم يبقى بعد قاعدة .hero-img>* */
+  .hero-img>.hero-tools{position:absolute;top:auto;right:auto;bottom:10px;left:10px;z-index:4;display:flex;align-items:flex-start;gap:6px}
+
+  /* ===== إضافات: رسم الخطوات، قوائم قصيرة ===== */
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+  .flow .step{flex:1 1 150px;min-width:130px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+  .flow .st-n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--teal-deep);color:#fff;font-size:12px;font-weight:700;margin-bottom:6px}
+  .flow .step p{margin:0;font-size:13px;line-height:1.65;color:#33455a}
+  .flow .step b{display:block;font-size:13.5px;color:var(--teal-deep);margin-bottom:3px}
+  .flow .arrow{align-self:center;color:var(--teal);font-size:18px;font-weight:700;line-height:1}
+  .src-t{display:inline-block;text-align:right}
+
+  /* ===== ضبط الطباعة: كل صفحة على ورقة واحدة ===== */
+  @media print{
+    @page{size:A4;margin:9mm}
+    body{font-size:9.6pt;line-height:1.5}
+    .hero{padding:8px 18px 10px}
+    .hero h1{font-size:16pt;line-height:1.28}
+    .hero .main-q{font-size:9.5pt;margin-top:5px}
+    .hero .who{font-size:8.6pt}
+    .hero .kicker,.hero .eyebrow{font-size:7.8pt}
+    .crumbs{padding:4px 18px;font-size:8.2pt}
+    .intro{padding:7px 12px;margin-bottom:8px}
+    .intro p{font-size:9.2pt}
+    h2{font-size:11.5pt;margin-bottom:5px;padding-bottom:3px}
+    section.sec{margin-bottom:6px}
+    section.sec p{margin-bottom:5px;font-size:9.4pt}
+    .qbox{padding:7px 12px;margin-bottom:8px}
+    .qbox .label{font-size:8.2pt}
+    .qbox p{font-size:11pt}
+    .visual{padding:5px 10px}
+    .cards{gap:6px}
+    .card{padding:7px 10px}
+    .card .q{font-size:9.2pt;margin:5px 0 3px}
+    .card .num{width:20px;height:20px;font-size:9pt}
+    .card .who,.card .go{font-size:7.8pt}
+    .card .go{padding-top:4px}
+    table.tbl{font-size:8.4pt}
+    table.tbl thead th{font-size:8.4pt;padding:3px 6px}
+    table.tbl tbody td{padding:3px 6px}
+    ol.src{grid-template-columns:1fr 1fr;gap:4px 12px}
+    ol.src li{font-size:7.9pt;line-height:1.4;grid-template-columns:16px 1fr;gap:6px}
+    ol.src a{overflow-wrap:anywhere;word-break:break-word}
+    .src-badge{width:16px;height:16px;font-size:8pt;margin-top:2px}
+    footer{padding:3px 16px;font-size:7.8pt}
+    .flow .step{flex:1 1 22%;min-width:0;padding:5px 7px}
+    .flow .step p{font-size:8pt}
+    .flow .step b{font-size:8.6pt}
+    .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+    .flow .arrow{display:none}
+    .cap{font-size:8pt;margin-top:3px}
+  }
+  ul.bul{margin:0 0 var(--sp-3);padding:0;list-style:none}
+  ul.bul li{position:relative;padding-right:16px;margin:0 0 6px;line-height:1.8}
+  ul.bul li::before{content:"\2022";position:absolute;right:2px;color:var(--teal);font-weight:700}
+  @media print{
+    .flow{gap:6px}
+    .flow .step{flex:1 1 22%;min-width:0;padding:5px 7px}
+    .flow .step p{font-size:8pt}
+    ul.bul li{line-height:1.7}
+  }
+  @media print{
+    section.sec{break-inside:auto;page-break-inside:auto}
+    .qbox,.visual,.tbl-wrap,table.tbl,ol.src,footer{break-inside:avoid;page-break-inside:avoid}
+    h2{break-after:avoid;page-break-after:avoid}
+    section.page{padding-bottom:2mm}
+  }
+</style>
+<style id="project-style">
+/* ============================================================
+   إضافات المشروع: الخلفيات الفنية للهيرو والكروت + العناصر التفاعلية
+   كلها CSS وSVG جوه الملف، مفيش صور خارجية ولا مكتبات.
+   ============================================================ */
+
+/* ===== خلفية الهيرو: شريحة سيليكون مخطط ليها + توهج حرارة ===== */
+.top .hero-art{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(120% 90% at 4% 100%, rgba(255,140,60,.20), rgba(255,140,60,0) 46%),
+    repeating-linear-gradient(0deg, rgba(190,240,255,.14) 0 1px, transparent 1px 30px),
+    repeating-linear-gradient(90deg, rgba(190,240,255,.14) 0 1px, transparent 1px 30px),
+    radial-gradient(circle at 13% 62%, rgba(120,235,255,.30), rgba(120,235,255,0) 22%);
+  background-size:auto,auto,auto,auto;
+  background-position:0 0, 0 0, 0 0, 0 0;
+  mask-image:linear-gradient(to left, rgba(0,0,0,0) 42%, rgba(0,0,0,.85) 82%, #000 100%);
+  -webkit-mask-image:linear-gradient(to left, rgba(0,0,0,0) 42%, rgba(0,0,0,.85) 82%, #000 100%);
+  opacity:.85;
+}
+.top.has-media .hero-art{display:none}
+
+/* ===== الكروت: خلفية فنية مختلفة لكل سؤال ===== */
+.card.has-art{
+  --card-ink:#fff; --card-muted:rgba(255,255,255,.88);
+  --card-accent:#fff; --card-rule:rgba(255,255,255,.34);
+  border-color:rgba(255,255,255,.34);
+  background:#07161f;
+}
+.card.has-art::before{
+  content:"";position:absolute;inset:0;z-index:1;
+  background:
+    linear-gradient(to left,rgba(4,20,27,.94) 0%,rgba(4,20,27,.86) 38%,rgba(4,20,27,.52) 74%,rgba(4,20,27,.22) 100%),
+    linear-gradient(180deg,rgba(4,20,27,.42) 0%,rgba(4,20,27,.12) 55%,rgba(4,20,27,.52) 100%);
+}
+.card.has-art .num{background:rgba(255,255,255,.94);color:#0b2430;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.card.has-art .go{text-decoration:underline;text-underline-offset:3px}
+.card.has-art:hover{border-color:#fff;box-shadow:0 12px 28px rgba(0,0,0,.36)}
+.card .art{position:absolute;inset:0;z-index:0;pointer-events:none}
+.card.has-bg .art{display:none}
+
+/* ١ — مخطّط زمني: تدريجات عقود وأعمدة صاعدة */
+.art-tl{
+  background:
+    repeating-linear-gradient(90deg, rgba(190,240,255,.16) 0 1px, transparent 1px 26px),
+    linear-gradient(180deg,#082633 0%,#061722 62%,#050f16 100%);
+}
+.art-tl::before{
+  content:"";position:absolute;inset:auto 0 0 0;height:64%;
+  background-image:
+    linear-gradient(to top, rgba(126,235,255,.55), rgba(126,235,255,.02)),
+    linear-gradient(to top, rgba(126,235,255,.42), rgba(126,235,255,.02)),
+    linear-gradient(to top, rgba(126,235,255,.34), rgba(126,235,255,.02)),
+    linear-gradient(to top, rgba(126,235,255,.26), rgba(126,235,255,.02)),
+    linear-gradient(to top, rgba(126,235,255,.20), rgba(126,235,255,.02)),
+    linear-gradient(to top, rgba(126,235,255,.15), rgba(126,235,255,.02));
+  background-repeat:no-repeat;
+  background-position:12% 100%, 27% 100%, 42% 100%, 57% 100%, 72% 100%, 88% 100%;
+  background-size:9% 18%, 9% 26%, 9% 34%, 9% 44%, 9% 54%, 9% 66%;
+}
+.art-tl::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(190,240,255,.35);
+}
+
+/* ٢ — حرارة وتسريب: قلب ساخن وحلقات */
+.art-heat{
+  background:
+    radial-gradient(circle at 76% 34%, rgba(255,150,70,.62), rgba(255,120,40,.18) 26%, rgba(255,90,30,0) 46%),
+    radial-gradient(circle at 76% 34%, rgba(255,240,180,.55), rgba(255,240,180,0) 12%),
+    repeating-radial-gradient(circle at 76% 34%, rgba(255,200,150,.16) 0 1px, transparent 1px 18px),
+    linear-gradient(160deg,#2a0f06 0%,#1a0a06 55%,#100604 100%);
+}
+
+/* ٣ — طلب مراكز البيانات: صفوف رفوف وأعمدة صاعدة */
+.art-rack{
+  background:
+    repeating-linear-gradient(0deg, rgba(160,235,255,.13) 0 2px, transparent 2px 13px),
+    repeating-linear-gradient(90deg, rgba(160,235,255,.10) 0 22px, transparent 22px 30px),
+    radial-gradient(90% 70% at 82% 92%, rgba(60,200,255,.28), rgba(60,200,255,0) 60%),
+    linear-gradient(180deg,#04222d 0%,#051821 60%,#040f15 100%);
+}
+.art-rack::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(105deg, transparent 46%, rgba(120,235,255,.22) 47%, rgba(120,235,255,.22) 47.6%, transparent 48.6%);
+}
+
+/* ٤ — ٢٠١٠ مقابل اليوم: نصفين متقابلين */
+.art-split{
+  background:
+    linear-gradient(90deg, rgba(120,235,255,.16) 0 49.4%, rgba(255,255,255,.22) 49.4% 49.9%, transparent 49.9%),
+    linear-gradient(180deg,#05202b 0%,#04161f 55%,#031017 100%);
+}
+.art-split::before{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(to top, rgba(120,235,255,.30), rgba(120,235,255,.02)),
+    linear-gradient(to top, rgba(255,215,140,.42), rgba(255,215,140,.02));
+  background-repeat:no-repeat;
+  background-position:16% 100%, 76% 100%;
+  background-size:14% 34%, 20% 74%;
+}
+
+/* ٥ — معالجات متخصصة: مصفوفة أنوية */
+.art-accel{
+  background:
+    repeating-linear-gradient(0deg, rgba(150,235,255,.20) 0 9px, transparent 9px 13px),
+    repeating-linear-gradient(90deg, rgba(150,235,255,.20) 0 9px, transparent 9px 13px),
+    radial-gradient(circle at 74% 40%, rgba(120,255,220,.30), rgba(120,255,220,0) 34%),
+    linear-gradient(150deg,#062b2b 0%,#04191d 58%,#030f13 100%);
+}
+.art-accel::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 74% 40%, rgba(120,255,220,.35), rgba(120,255,220,0) 26%);
+  mix-blend-mode:screen;
+}
+
+/* ============================================================
+   العناصر التفاعلية
+   ============================================================ */
+.ix{border:1px solid var(--line);border-radius:var(--radius);background:var(--soft-3);padding:var(--sp-4)}
+.ix-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 var(--sp-3)}
+.ix-name{margin:0;font-size:14.5px;font-weight:700;color:var(--teal-deep)}
+.ix-note{margin:0;font-size:12px;line-height:1.7;color:var(--muted)}
+.ix-sub{margin:var(--sp-4) 0 var(--sp-2);font-size:12.5px;font-weight:700;color:#33455a}
+
+.chipbtn{
+  font-family:inherit;font-size:13px;font-weight:700;line-height:1.5;cursor:pointer;
+  border:1px solid var(--line);background:#fff;color:var(--teal-deep);
+  padding:7px 12px;border-radius:8px;transition:background .15s,border-color .15s,color .15s;
+}
+.chipbtn:hover{border-color:var(--teal)}
+.chipbtn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.chipbtn[aria-pressed="true"],.chipbtn.on{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+
+/* ===== ١) المخطّط الزمني ===== */
+.tl{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.tl .chipbtn{flex:0 0 auto;min-width:64px}
+.tl-panel{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2);margin:var(--sp-3) 0 0}
+.fld{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.fld .k{margin:0 0 2px;font-size:11.5px;color:var(--muted);line-height:1.5}
+.fld .v{margin:0;font-size:14.5px;font-weight:700;color:var(--teal-deep);line-height:1.6}
+.fld .v small{display:block;font-size:11.5px;font-weight:400;color:var(--muted)}
+.tl-note{margin:var(--sp-2) 0 0;font-size:12px;line-height:1.7;color:#33455a;min-height:3.4em}
+
+.slider-wrap{display:grid;grid-template-columns:1fr;gap:6px;margin:var(--sp-3) 0 0}
+.sl-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:700;color:#33455a}
+.sl-head output{color:var(--teal-deep);direction:ltr;unicode-bidi:isolate}
+input[type="range"]{
+  -webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;direction:ltr;
+}
+input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:var(--soft-2);border:1px solid var(--line)}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;
+  border:3px solid var(--teal-deep);margin-top:-8px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18)
+}
+input[type="range"]::-moz-range-track{height:6px;border-radius:99px;background:var(--soft-2);border:1px solid var(--line)}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--teal-deep);cursor:pointer}
+
+.chart2{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);margin:var(--sp-3) 0 0}
+.mini{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px 6px}
+.mini .mt{margin:0 0 4px;font-size:11.5px;font-weight:700;color:var(--teal-deep);display:flex;justify-content:space-between;gap:6px}
+.mini .mv{font-size:13px;font-weight:700;color:#17243a;direction:ltr;unicode-bidi:isolate}
+.mini svg{display:block;width:100%;height:88px;overflow:visible}
+.axis{stroke:var(--line);stroke-width:1}
+.series{fill:none;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.series-up{stroke:var(--teal-deep)}
+.series-down{stroke:#c9557e}
+.cursor-line{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.dot-up{fill:var(--teal-deep)}
+.dot-down{fill:#c9557e}
+.xtick{fill:var(--muted);font-size:9px}
+
+/* ===== ٢) الحرارة والتسريب ===== */
+.chipviz{
+  display:grid;grid-template-columns:120px 1fr;gap:var(--sp-3);align-items:center;
+  background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px;margin:var(--sp-3) 0 0;
+}
+.die{
+  position:relative;width:110px;height:110px;border-radius:8px;border:2px solid #cfdde3;
+  background:#dfeaf0;overflow:hidden;transition:background .3s,border-color .3s,box-shadow .3s;
+}
+.die::before{
+  content:"";position:absolute;inset:8px;border-radius:4px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.55) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 1px, transparent 1px 9px);
+  mix-blend-mode:screen;
+}
+.die .core{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:38%;height:38%;border-radius:3px;background:rgba(255,255,255,.75);
+  box-shadow:0 0 0 2px rgba(255,255,255,.6);
+}
+.meters{display:grid;gap:8px;margin:0}
+.meter{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:baseline;font-size:12.5px}
+.meter .mname{color:#33455a;font-weight:600}
+.meter .mval{font-weight:700;color:var(--teal-deep);font-variant-numeric:tabular-nums;
+  direction:ltr;unicode-bidi:isolate;text-align:left}
+.mtrack{grid-column:1 / -1;height:9px;border-radius:99px;background:var(--soft-2);overflow:hidden}
+.mfill{display:block;height:100%;width:0;border-radius:99px;background:var(--teal);transition:width .22s ease,background .22s ease}
+.warn{
+  margin:var(--sp-2) 0 0;padding:8px 10px;border-radius:6px;font-size:12.5px;line-height:1.7;
+  background:#fdf1e7;border:1px solid #f0d3bb;color:#8a4a16;
+}
+.warn[hidden]{display:none}
+
+/* ===== ٣) الاستطلاع ===== */
+.poll{display:grid;gap:var(--sp-3)}
+.pq{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.pq .qt{margin:0 0 8px;font-size:13.5px;font-weight:700;color:#17243a;line-height:1.7}
+.popts{display:grid;gap:6px}
+.popts .chipbtn{text-align:right;font-weight:600;font-size:12.5px;border-radius:6px}
+.pbar{margin:8px 0 0;display:grid;gap:5px}
+.pline{display:grid;grid-template-columns:1fr 46px;gap:4px 8px;align-items:center;font-size:11.5px;color:#33455a}
+.pline .pt{grid-column:1/-1;height:8px;border-radius:99px;background:var(--soft-2);overflow:hidden}
+.pline .pf{display:block;height:100%;width:0;border-radius:99px;background:var(--teal);transition:width .35s ease}
+.pline.mine .pf{background:var(--teal-deep)}
+.pnote{margin:8px 0 0;font-size:11.5px;color:var(--muted);line-height:1.6}
+.qset{margin:var(--sp-3) 0 0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:qs}
+.qset li{
+  counter-increment:qs;position:relative;padding-right:26px;font-size:12.5px;line-height:1.75;color:#33455a;
+}
+.qset li::before{
+  content:counter(qs);position:absolute;right:0;top:1px;width:18px;height:18px;border-radius:4px;
+  background:var(--teal-soft);color:var(--teal-deep);font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* ===== ٤) مقارنة الخادمين ===== */
+.cmp{display:grid;gap:10px;margin:var(--sp-3) 0 0}
+.crow{display:grid;grid-template-columns:78px 1fr 96px;gap:4px 10px;align-items:center}
+.crow .ck{font-size:12.5px;font-weight:700;color:#33455a}
+.cval{font-size:11.5px;font-weight:700;color:#33455a;direction:ltr;unicode-bidi:isolate;text-align:left}
+.ctrack{height:22px;border-radius:5px;background:var(--soft-2);overflow:hidden;position:relative}
+.cfill{
+  display:flex;align-items:center;justify-content:flex-start;height:100%;padding:0 8px;
+  border-radius:5px;background:var(--teal);transition:width .6s cubic-bezier(.2,.7,.3,1),background .3s;
+}
+.cfill .cv{font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.cfill.old{background:#9db4bd}
+.ratio{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:var(--sp-3) 0 0;
+}
+.ratio div{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.ratio .rk{margin:0 0 2px;font-size:11.5px;color:var(--muted)}
+.ratio .rv{margin:0;font-size:16px;font-weight:700;color:var(--teal-deep);font-variant-numeric:tabular-nums;
+  direction:ltr;unicode-bidi:isolate;text-align:right}
+
+/* ===== ٥) المعالجات المتخصصة ===== */
+.accel-bars{display:grid;gap:10px;margin:var(--sp-3) 0 0}
+.abar{display:grid;grid-template-columns:60px 1fr 92px;gap:4px 10px;align-items:center}
+.abar .an{font-size:12.5px;font-weight:700;color:#33455a}
+.atrack{height:20px;border-radius:5px;background:var(--soft-2);overflow:hidden}
+.afill{display:block;height:100%;border-radius:5px;background:var(--teal);transition:width .5s ease}
+.aval{font-size:11.5px;font-weight:700;color:#33455a;direction:ltr;unicode-bidi:isolate;text-align:left}
+.afill span{font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.afill.gpu{background:var(--teal-deep)}
+.afill.tpu{background:#7a4fa0}
+.afill.cpu{background:#7e8f99}
+.tag{
+  display:inline-block;font-size:11px;font-weight:700;line-height:1.6;padding:1px 7px;border-radius:99px;
+  background:var(--teal-soft);color:var(--teal-deep);border:1px solid var(--line)
+}
+.tag.alt{background:#f6eef8;color:#6d3f92;border-color:#e2d2ea}
+
+@media (max-width:680px){
+  .tl-panel{grid-template-columns:1fr 1fr}
+  .chart2{grid-template-columns:1fr}
+  .chipviz{grid-template-columns:1fr;justify-items:center}
+  .ratio{grid-template-columns:1fr 1fr}
+  .crow{grid-template-columns:62px 1fr 84px}
+  .abar{grid-template-columns:52px 1fr 78px}
+  .card.has-art::before{
+    background:
+      linear-gradient(to left,rgba(4,20,27,.93) 0%,rgba(4,20,27,.86) 55%,rgba(4,20,27,.64) 100%),
+      linear-gradient(180deg,rgba(4,20,27,.40) 0%,rgba(4,20,27,.18) 55%,rgba(4,20,27,.52) 100%);
+  }
+}
+
+/* الطباعة: نشيل أدوات التحكم ونسيب القيم */
+@media print{
+  .ix{padding:8px 10px;background:#fff}
+  .row,.slider-wrap,input[type="range"],.chipbtn{display:none!important}
+  .tl{overflow:visible;flex-wrap:wrap}
+  .tl-panel{grid-template-columns:repeat(4,1fr)}
+  .chart2{gap:6px}
+  .mini svg{height:64px}
+  .chipviz{grid-template-columns:80px 1fr}
+  .die{width:74px;height:74px}
+  .ratio{grid-template-columns:repeat(3,1fr)}
+  .cfill,.mfill,.afill,.pf{transition:none!important}
+  .qset li{font-size:8pt}
+}
+
+/* ===== أمان العرض: المحتوى ظاهر دايماً، والحركة مش شرط للقراءة ===== */
+[data-aos]{opacity:1!important;transform:none!important}
+@media (min-width:681px){.tl{flex-wrap:wrap;overflow:visible}}
+
+/* شريط التعديل على الموبايل: يبقى أصغر ومش يغطي المحتوى */
+@media (max-width:520px){
+  #edit-bar{left:8px;bottom:8px;padding:3px;gap:2px}
+  #edit-bar button{padding:7px 8px;font-size:12px}
+  #edit-bar select{max-width:5.4em;font-size:12px;padding:6px 4px}
+  #print-bar{bottom:58px;left:8px}
+  #print-bar button{padding:8px 11px;font-size:12px}
+}
+
+/* اسم الطالب في شريط الصفحة: أوضح شوية من نص المسار */
+.crumbs .by{font-weight:700;color:var(--teal-deep)}
+
+/* اسم الطالب على الكارت وسطر الفريق في الهيرو */
+.card .card-by{margin-top:5px;font-size:11.5px;line-height:1.7;opacity:.95}
+.hero .team{margin:var(--sp-2) 0 0;font-size:12.5px;line-height:1.9;color:rgba(255,255,255,.82);max-width:62ch}
+@media print{.card .card-by{font-size:7.6pt}}
+
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header class="top hero-img on-home">
+    <canvas class="hero-canvas" aria-hidden="true"></canvas>
+    <span class="hero-art" aria-hidden="true"></span>
+
+    <nav class="nav">
+      <a href="#/" data-go="home">الرئيسية</a>
+      <a href="#/page-1" data-go="page-1">1</a>
+      <a href="#/page-2" data-go="page-2">2</a>
+      <a href="#/page-3" data-go="page-3">3</a>
+      <a href="#/page-4" data-go="page-4">4</a>
+      <a href="#/page-5" data-go="page-5">5</a>
+    </nav>
+
+    <div class="hero">
+      <div class="hero-row">
+        <p class="kicker">مشروع بحثي — البرمجة والذكاء الاصطناعي</p>
+        <p class="eyebrow hero-only">خمسة أسئلة — خمسة طلاب</p>
+      </div>
+      <h1 class="proj">قانون مور وطاقة الخوادم: بين كفاءة المعالجات والطلب المتزايد على الحوسبة</h1>
+      <p class="who">مدرسة الحرية الرسمية للغات — تانية بكالوريا<br>مشروع بحثي جماعي، الفصل الدراسي الأول ٢٠٢٦/٢٠٢٧</p>
+      <p class="main-q hero-only">ما أثر استمرار تصغير حجم معالجات الحواسيب (تطبيقًا لقانون مور) على خفض استهلاك الطاقة الكهربائية في أجهزة الخوادم Servers؟</p>
+      <p class="who team hero-only">فريق المشروع: فريدة عصام · جني أحمد · جنا السيد · جني حاتم · جني علي</p>
+    </div>
+  </header>
+
+<section class="page" id="home">
+  <div class="crumbs"><a href="#/">الرئيسية</a></div>
+  <main>
+
+    <div class="intro" data-aos="fade-up" data-aos-delay="0">
+      <p class="label">مقدمة</p>
+      <p>يبدأ هذا المشروع من ملاحظة واحدة: المعالج كل ما صغر، بيشتغل أسرع وبيستهلك أقل. قانون مور وصف الزيادة في عدد الترانزستورات، والتصغير هو اللي خلّى الطاقة لكل عملية حسابية تقل ملايين المرات خلال سبعين سنة. لكن في نفس الوقت، عدد الخوادم نفسها زاد بشكل جنوني، والخدمات الرقمية بقت جزء من حياة كل الناس، فالسؤال الحقيقي بقى: هل الكفاءة دي قلّلت الاستهلاك الكلي فعلًا؟</p>
+      <p>قسّمنا السؤال الرئيسي على خمس زوايا: تاريخ تطور المعالجات والطاقة لكل عملية، الحدود الفيزيائية اللي بتوقف التصغير، نمو الطلب على الخدمات الرقمية، مقارنة خادم ٢٠١٠ بخادم حديث، ودور المعالجات المتخصصة زي GPU وTPU بعد تباطؤ قانون مور.</p>
+      <p>فريق المشروع: فريدة عصام، جني أحمد، جنا السيد، جني حاتم، جني علي.</p>
+      <p>كل صفحة فيها شرح مكتوب بالكامل، وجنبها أداة تفاعلية تشتغل على الموبايل واللابتوب من غير إنترنت: مخطّط زمني، ومحاكاة للتسريب والحرارة، واستطلاع رأي، ومقارنة خادمين، ومُقارن للمعالجات. والأرقام كلها متأخدة من مصادر منشورة، ومكتوب مع كل رسم إذا كان رقمًا مقيسًا أو تقديرًا محسوبًا.</p>
+    </div>
+
+    <h2 data-aos="fade-up" data-aos-delay="60">صفحات البحث</h2>
+
+    <div class="cards">
+      <a class="card has-art" data-aos="fade-up" data-aos-delay="120" href="#/page-1">
+        <span class="art art-tl" aria-hidden="true"></span>
+        <span class="num">01</span>
+        <p class="q">شرح المراحل الرئيسية في تطور المعالجات والحواسيب من الأربعينات لليوم — مخطّط زمني للعقود يبيّن الطاقة لكل عملية حسابية.</p>
+        <p class="who">المخطّط الزمني التفاعلي + منحنى قانون مور</p>
+        <p class="who card-by">إعداد: فريدة عصام</p>
+        <span class="go">افتح الصفحة ←</span>
+      </a>
+      <a class="card has-art" data-aos="fade-up" data-aos-delay="180" href="#/page-2">
+        <span class="art art-heat" aria-hidden="true"></span>
+        <span class="num">02</span>
+        <p class="q">تحليل التحديات الفيزيائية اللي بتهدد استمرار التصغير: تيارات التسريب والحرارة، وأثر كل منها على استهلاك الطاقة.</p>
+        <p class="who">محاكاة الحرارة والتسريب + رسم الترانزستورات</p>
+        <p class="who card-by">إعداد: جني أحمد</p>
+        <span class="go">افتح الصفحة ←</span>
+      </a>
+      <a class="card has-art" data-aos="fade-up" data-aos-delay="240" href="#/page-3">
+        <span class="art art-rack" aria-hidden="true"></span>
+        <span class="num">03</span>
+        <p class="q">تقييم أثر النمو في الطلب على الخدمات الرقمية (السحابة والذكاء الاصطناعي والهواتف) على الاستهلاك الكلي في مراكز البيانات.</p>
+        <p class="who">استطلاع رأي تفاعلي + أسئلة الاستطلاع الجاهزة</p>
+        <p class="who card-by">إعداد: جنا السيد</p>
+        <span class="go">افتح الصفحة ←</span>
+      </a>
+      <a class="card has-art" data-aos="fade-up" data-aos-delay="300" href="#/page-4">
+        <span class="art art-split" aria-hidden="true"></span>
+        <span class="num">04</span>
+        <p class="q">مقارنة بين خادم عام ٢٠١٠ وخادم حديث من حيث الأداء وسعة الذاكرة واستهلاك الطاقة.</p>
+        <p class="who">مقارنة تفاعلية بأعمدة متحركة ونسبة كفاءة محسوبة</p>
+        <p class="who card-by">إعداد: جني حاتم</p>
+        <span class="go">افتح الصفحة ←</span>
+      </a>
+      <a class="card has-art" data-aos="fade-up" data-aos-delay="360" href="#/page-5">
+        <span class="art art-accel" aria-hidden="true"></span>
+        <span class="num">05</span>
+        <p class="q">تقييم مدى مساعدة المعالجات المتخصصة (GPU/TPU) في تحسين كفاءة استهلاك الطاقة في الخوادم بعد تباطؤ قانون مور.</p>
+        <p class="who">مُقارن CPU وGPU وTPU على نفس الشغل</p>
+        <p class="who card-by">إعداد: جني علي</p>
+        <span class="go">افتح الصفحة ←</span>
+      </a>
+    </div>
+
+  </main>
+<footer>
+    <span class="f-right">قانون مور وطاقة الخوادم — البرمجة والذكاء الاصطناعي</span>
+    <span class="f-mid">الصفحة الرئيسية</span>
+    <span class="f-left">فريق المشروع — ديسمبر ٢٠٢٦</span>
+  </footer>
+</section>
+
+<section class="page" id="page-1">
+  <div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span>صفحة ١<span class="sep">/</span>تاريخ المعالجات والطاقة<span class="sep">/</span><span class="by">إعداد: فريدة عصام</span></div>
+  <main>
+
+    <div class="qbox" data-aos="fade-up" data-aos-delay="0">
+      <p class="label">السؤال الفرعي</p>
+      <p>اشرح المراحل الرئيسية في تطور المعالجات والحواسيب منذ الأربعينات حتى اليوم، موضحًا كيف ارتبط كل جيل بتغيّر في استهلاك الطاقة لكل عملية حسابية.</p>
+    </div>
+
+    <section class="sec" data-aos="fade-up" data-aos-delay="60">
+      <h2><span class="s-num">01</span>الشرح</h2>
+      <p>في فبراير ١٩٤٦ أعلنت وزارة الحرب الأمريكية عن حاسوب ENIAC، أول حاسوب رقمي إلكتروني عام الغرض. كان فيه ١٧٤٦٨ أنبوبًا مفرغًا، ووزنه أكثر من ٢٧ طنًا، وكان يسحب ١٥٠ كيلوواط من الكهرباء، وبيضيف عددين عشريين في ١/٥٠٠٠ من الثانية.<span class="ref">2</span> لو قسمنا القدرة على عدد العمليات، تطلع العملية الواحدة حوالي ٣٠ جول. للمقارنة، شريحة حديثة واحدة بتعمل تريليونات العمليات في الثانية في حدود مئات الواطات، فالعملية الواحدة بقت جزءًا من تريليون من الجول. الفرق بين الرقمين هو موضوع الصفحة دي.</p>
+      <p>الخطوة اللي غيّرت كل حاجة هي الترانزستور سنة ١٩٤٧، وبعده الدائرة المتكاملة سنة ١٩٥٨، اللي جمعت مئات الترانزستورات على شريحة سيليكون واحدة. من هنا بدأ قانون مور: جوردون مور لاحظ سنة ١٩٦٥ إن عدد المكوّنات على الشريحة بيتضاعف كل سنة تقريبًا، وعدّل ملاحظته سنة ١٩٧٥ إلى تضاعف كل سنتين.<span class="ref">1</span> الملاحظة دي مكانتش قانونًا فيزيائيًا، لكنها بقت خطة عمل للصناعة كلها لأكثر من خمسين سنة.</p>
+      <p>لكن السؤال بتاعنا مش عدد الترانزستورات، بل الطاقة. الدراسة الأشهر في النقطة دي هي دراسة Koomey وفريقه سنة ٢٠١١، اللي حسبت «عدد العمليات لكل كيلوواط-ساعة» لعشرات الأجهزة من ١٩٤٦ لـ٢٠٠٩. النتيجة إن كفاءة الطاقة في الحوسبة اتضاعفت كل ١٫٥٧ سنة في المتوسط، يعني أسرع شوية من قانون مور نفسه.<span class="ref">1</span> يعني الطاقة لكل عملية قلت بحوالي ١٢ مرتبة عشرية في ٦٣ سنة: من آلاف الجولات في ENIAC لأجزاء من مليار المليار من الجول في لابتوب ٢٠٠٩.</p>
+      <p>ليه التصغير خفّض الطاقة لهذه الدرجة؟ لأن تصغير الترانزستور مش بيصغّر المساحة بس، لكن بيسمح كذلك بخفض الجهد الكهربائي. والقدرة الديناميكية في الدوائر بتتحسب من المعادلة P = C × V² × f، يعني القدرة بتتناسب مع مربع الجهد. لما الأبعاد تقل، السعة والجهد يقلوا معاها، فالقدرة على نفس المساحة تفضل ثابتة تقريبًا. الفكرة دي اسمها Dennard scaling ونُشرت سنة ١٩٧٤، وهي اللي خلّت التصغير مربح لعقود.</p>
+      <p>لو مشينا على العقود بالأرقام: معالج 4004 سنة ١٩٧١ كان فيه ٢٣٠٠ ترانزستور على ١٠ ميكرومتر وبسرعة ٧٤٠ كيلوهرتز.<span class="ref">4</span> وبعده 8086 سنة ١٩٧٨ بـ٢٩ ألف ترانزستور على ٣ ميكرومتر، و80386 سنة ١٩٨٥ بـ٢٧٥ ألف ترانزستور على ١٫٥ ميكرومتر، وPentium سنة ١٩٩٣ بـ٣٫١ مليون ترانزستور. وفي ٢٠٠٠ وصل Pentium 4 لـ٤٢ مليون ترانزستور على ١٨٠ نانومتر، وفي ٢٠٠٦ Core 2 Duo لـ٢٩١ مليون على ٦٥ نانومتر.<span class="ref">3</span> وفي ٢٠٢٠ شريحة Apple M1 وصلت ١٦ مليار ترانزستور على ٥ نانومتر،<span class="ref">5</span> وفي ٢٠٢٢ كارت H100 من NVIDIA وصل ٨٠ مليار ترانزستور. الرقم زاد أكثر من ٨٥ ألف مرة في خمسين سنة.</p>
+      <p>والنتيجة العملية إن الجيل الجديد من المعالجات ما بقاش يجيب سرعته من التردد، لكن من عدد الأنوية ومن وحدات متخصصة جوه الشريحة. وده اللي هنشرحه في الصفحتين الجايتين.</p>
+      <p>وفي عالم الخوادم، نفس الاتجاه ظاهر في اختبار SPECpower: خادم من ٢٠١٠ (معالجان Xeon X5670، ١٢ نواة) سجّل ٢٫٧٨٠ عملية لكل واط، وخادم من ٢٠٢٣ (معالج EPYC 8534P، ٦٤ نواة) سجّل ٢٧٫٠١٠ عملية لكل واط، يعني تحسّن ٩٫٧ مرة في ١٣ سنة.<span class="ref">6</span><span class="ref">7</span> الرقم ده هنفصّله في صفحة ٤.</p>
+      <p>وفيه تحفّظ لازم يتقال: كلمة «عملية» مش معناها واحد عبر العقود. عملية في ENIAC هي جمع عددين عشريين، وفي معالج حديث ممكن تكون عملية على أعداد عشرية عائمة أو على مصفوفة تنسورات. عشان كده الأرقام هنا بتدل على الاتجاه العام، مش على مقارنة دقيقة بين جهازين. والمهم إن الاتجاه واضح جدًا: كل جيل جديد بيقلل الطاقة اللازمة للعملية الواحدة، وده اللي خلّى الحوسبة تنتشر في كل حاجة.</p>
+    </section>
+
+      <p>وطريقة القياس نفسها تستحق توضيحًا. Koomey وفريقه جمعوا قدرة أجهزة حقيقية مقاسة عند أقصى أداء، وقسموا عدد العمليات على الطاقة المستهلكة، فطلع مقياس «عمليات لكل كيلوواط-ساعة». ميزته إنه مقياس واحد ينفع لأجهزة مختلفة جدًا، وعيبه إنه بيعتمد على تعريف موحّد للعملية، وده أصعب حاجة في المقارنة بين عصور مختلفة. ومع ذلك النتيجة مستقرة إحصائيًا على ٨٠ جهازًا، وده اللي خلّى المنحنى مرجعًا في الموضوع، وخلّى البعض يسميه «قانون Koomey» بجانب قانون مور: الترانزستورات بتتضاعف كل سنتين، والكفاءة بتتضاعف كل سنة ونص.</p>
+    <section class="sec" data-aos="fade-up" data-aos-delay="120">
+      <h2><span class="s-num">02</span>الوسيلة التوضيحية</h2>
+      <div class="visual">
+      <div class="ix" id="ix-tl">
+        <div class="ix-top">
+          <p class="ix-name">المخطّط الزمني: اضغط على أي عقد</p>
+          <p class="ix-note">تشوف الجهاز، ومقاس التصنيع، وعدد الترانزستورات، والطاقة لكل عملية في المرحلة دي.</p>
+        </div>
+        <div class="tl" id="tl-btns" role="group" aria-label="عقود تطور المعالجات"></div>
+        <div class="tl-panel">
+          <div class="fld"><p class="k">الجهاز</p><p class="v" id="tl-m">—</p></div>
+          <div class="fld"><p class="k">مقاس التصنيع</p><p class="v" id="tl-p">—</p></div>
+          <div class="fld"><p class="k">الترانزستورات</p><p class="v" id="tl-t">—</p></div>
+          <div class="fld"><p class="k">الطاقة لكل عملية</p><p class="v" id="tl-e">—</p></div>
+        </div>
+        <p class="tl-note" id="tl-note">—</p>
+
+        <p class="ix-sub">اسحب السنة: الترانزستورات بتزيد والطاقة لكل عملية بتقل</p>
+        <div class="slider-wrap">
+          <div class="sl-head"><label for="yr">السنة</label><output id="yr-out" for="yr" dir="ltr">1971</output></div>
+          <input type="range" id="yr" min="1971" max="2026" step="1" value="1971">
+        </div>
+        <div class="chart2">
+          <div class="mini">
+            <p class="mt"><span>عدد الترانزستورات في شريحة رائدة</span><span class="mv" id="tr-out">—</span></p>
+            <svg id="ch-tr" viewBox="0 0 220 88" aria-hidden="true"></svg>
+          </div>
+          <div class="mini">
+            <p class="mt"><span>الطاقة لكل عملية</span><span class="mv" id="en-out">—</span></p>
+            <svg id="ch-en" viewBox="0 0 220 88" aria-hidden="true"></svg>
+          </div>
+        </div>
+        <p class="ix-note" style="margin-top:10px" id="en-note">الطاقة لكل عملية محسوبة من بيانات Koomey (عمليات لكل كيلوواط-ساعة) من ١٩٧١ لـ٢٠٠٩. بعد ٢٠٠٩ مفيش سلسلة منشورة بنفس الطريقة، فبنستخدم كفاءة الخوادم من SPECpower: تحسّن ٩٫٧× بين ٢٠١٠ و٢٠٢٣.</p>
+      </div>
+      <p class="cap">الشكل: مخطّط زمني تفاعلي + منحنى قانون مور بمسطرة سنة — المصادر: 1، 3، 4، 6، 7</p>
+      </div>
+    </section>
+
+    <section class="sec" data-aos="fade-up" data-aos-delay="180">
+      <h2><span class="s-num">03</span>الخلاصة</h2>
+      <p>التصغير حقق المعادلة اللي كان الكل عايزها: نفس المساحة، عمليات أكثر، وطاقة أقل لكل عملية. كفاءة الطاقة اتضاعفت كل سنة ونص تقريبًا من ١٩٤٦ لـ٢٠٠٩، وده اللي سمح باللابتوب والموبايل والخوادم الصغيرة. لكن التحسّن ده في «الطاقة لكل عملية» مش معناه إن الاستهلاك الكلي قل، لأن عدد العمليات نفسها زاد أضعافًا مضاعفة — وده موضوع الصفحات الجاية.</p>
+    </section>
+
+    <section class="sec" data-aos="fade-up" data-aos-delay="240">
+      <h2><span class="s-num">04</span>المصادر</h2>
+      <ol class="src">
+        <li><span class="src-badge">1</span><span><span class="src-t" dir="ltr">Koomey, Berard, Sanchez, Wong — Implications of Historical Trends in the Electrical Efficiency of Computing, IEEE Annals of the History of Computing, 2011</span><br><a href="https://doi.org/10.1109/MAHC.2010.28">https://doi.org/10.1109/MAHC.2010.28</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">2</span><span><span class="src-t" dir="ltr">University of Michigan — 75 years of the ENIAC</span><br><a href="https://cse.engin.umich.edu/stories/75-years-of-the-eniac">https://cse.engin.umich.edu/stories/75-years-of-the-eniac</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">3</span><span><span class="src-t" dir="ltr">Wikipedia — Transistor count (جدول أعداد الترانزستورات ومقاسات التصنيع)</span><br><a href="https://en.wikipedia.org/wiki/Transistor_count">https://en.wikipedia.org/wiki/Transistor_count</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">4</span><span><span class="src-t" dir="ltr">EE Times — The Intel 4004 at 50</span><br><a href="https://www.eetimes.com/the-intel-4004-at-50/">https://www.eetimes.com/the-intel-4004-at-50/</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">5</span><span><span class="src-t" dir="ltr">Apple Newsroom — Apple unleashes M1 (16 مليار ترانزستور، 5 nm)</span><br><a href="https://www.apple.com/newsroom/2020/11/apple-unleashes-m1/">https://www.apple.com/newsroom/2020/11/apple-unleashes-m1/</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">6</span><span><span class="src-t" dir="ltr">SPEC — SPECpower_ssj2008 result: HP ProLiant DL380 G6 (Xeon X5670), 2010</span><br><a href="https://www.spec.org/power_ssj2008/results/res2010q2/power_ssj2008-20100406-00249.html">spec.org/power_ssj2008/results/res2010q2/…-00249.html</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">7</span><span><span class="src-t" dir="ltr">SPEC — SPECpower_ssj2008 result: Dell PowerEdge C6615 (EPYC 8534P), 2023</span><br><a href="https://www.spec.org/power_ssj2008/results/res2023q4/power_ssj2008-20231010-01324.html">spec.org/power_ssj2008/results/res2023q4/…-01324.html</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+      </ol>
+    </section>
+
+  </main>
+<footer>
+    <span class="f-right">قانون مور وطاقة الخوادم — البرمجة والذكاء الاصطناعي</span>
+    <span class="f-mid">صفحة ١ من ٥</span>
+    <span class="f-left">فريق المشروع — ديسمبر ٢٠٢٦</span>
+  </footer>
+</section>
+
+<section class="page" id="page-2">
+  <div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span>صفحة ٢<span class="sep">/</span>الحدود الفيزيائية<span class="sep">/</span><span class="by">إعداد: جني أحمد</span></div>
+  <main>
+
+    <div class="qbox" data-aos="fade-up" data-aos-delay="0">
+      <p class="label">السؤال الفرعي</p>
+      <p>حلّل التحديات الفيزيائية التي تهدد استمرار التصغير: تيارات التسريب والحرارة، وأثر كل منها على استهلاك الطاقة في معالجات الخوادم.</p>
+    </div>
+
+    <section class="sec" data-aos="fade-up" data-aos-delay="60">
+      <h2><span class="s-num">01</span>الشرح</h2>
+      <p>التصغير الناجح كان مبني على قاعدة اسمها Dennard scaling، نُشرت سنة ١٩٧٤: لو صغّرنا أبعاد الترانزستور، نخفّض الجهد الكهربائي بنفس النسبة، فتبقى كثافة القدرة (الواط لكل سنتيمتر مربع) ثابتة، ونكسب سرعة وترانزستورات أكثر من غير ما الشريحة تسخن.<span class="ref">1</span> القاعدة دي اشتغلت حوالي ثلاثين سنة، وبعدها وقفت.</p>
+      <p>السبب الأول هو الجهد. الجهد مينفعش يفضل يقل للأبد، لأن الترانزستور بيفرّق بين الحالة «مفتوح» و«مقفول» بفرق جهد اسمه جهد العتبة. لو الفرق ده قلّ أوي، الترانزستور ما بيقفلش خالص، وبيسرّب تيارًا حتى وهو في حالة القفل. النوع ده اسمه تيار التسريب تحت العتبة (subthreshold leakage)، وهو بيكبر أُسّيًا مع أي خفض في جهد العتبة.<span class="ref">2</span></p>
+      <p>والسبب الثاني هو عزل البوابة. عشان الترانزستور يشتغل أسرع، لازم طبقة العزل تحت البوابة تبقى أرقّ. ولما وصلت لسماكة تقاس بعدد قليل من الذرات، بقى الإلكترون بيعديها بالأنفاق الكمي (gate tunneling)، وده تسريب إضافي مش له علاقة بحالة الترانزستور أصلًا. يعني الشريحة بتسحب كهرباء وهي مش بتعمل أي حاجة.</p>
+      <p>النتيجة إن القدرة الساكنة (static power) بقت جزءًا كبيرًا من استهلاك المعالج، مش هامشًا صغيرًا كما كان في التسعينات. القدرة الكلية للمعالج بقت مجموع جزئين: جزء ديناميكي بيعتمد على التردد ومربع الجهد، وجزء تسريب بيعتمد على جهد العتبة وعلى درجة الحرارة نفسها. وده بيعمل حلقة مغلقة: حرارة أعلى ← تسريب أكبر ← قدرة أكبر ← حرارة أعلى. لو الحلقة دي ما اتوازنتش، المعالج بيدخل في حالة تسمى الهروب الحراري.</p>
+      <p>وفي ٢٠٠٤ تقريبًا توقف سباق الترددات. المعالجات كانت بتوصل لترددات عالية بقدرة كبيرة، والحرارة بقت هي القيد، فالصناعة اتجهت للنواة المتعددة بدل رفع التردد. لكن النواة المتعددة ما حلّتش المشكلة، لأنها بتستخدم ترانزستورات أكثر على نفس المساحة. دراسة Esmaeilzadeh سنة ٢٠١١ حسبت إنه عند ٢٢ نانومتر لازم نطفي ٢١٪ من الشريحة عشان القدرة تكفي، وعند ٨ نانومتر النسبة تزيد عن ٥٠٪. الظاهرة دي اسمها «السيليكون المظلم» (dark silicon): ترانزستورات موجودة لكن مينفعش تشتغل في نفس الوقت.<span class="ref">3</span></p>
+      <p>ولاحظ إن الحرارة مش بتزيد مع التصغير لأن الشريحة بقت أضعف، بل لأن نفس المساحة بقت فيها ترانزستورات أكتر بتشتغل في نفس الوقت، فكثافة القدرة (واط لكل سنتيمتر مربع) هي اللي زادت. ولهذا المشكلة بتظهر في المعالجات الكبيرة والمراكز المزدحمة قبل ما تظهر في الهاتف.</p>
+      <p>وفي الخوادم، الحرارة مش مشكلة المعالج بس. كل واط بيتحول لحرارة لازم تتشال، والتكييف نفسه بياكل كهرباء. عشان كده مراكز البيانات بتقيس مؤشر PUE، وهو نسبة إجمالي الكهرباء الداخلة للمركز إلى الكهرباء اللي وصلت فعلًا لأجهزة الحوسبة. وكل ما كثافة القدرة في الرف تزيد، صعب الهواء يبردّه، فبنلجأ للتبريد السائل. الرفوف الحديثة المخصصة للذكاء الاصطناعي وصلت لقدرة تقاس بالعشرات والمئات من الكيلوواطات، وده مستوى الهواء مش قادر عليه.</p>
+      <p>الخلاصة إن التصغير من الناحية الفيزيائية وصل لمنطقة المكاسب فيها بتقل والتكلفة فيها بتزيد. عشان كده المعركة بقت على «الأداء لكل واط»، مش على التردد ولا على عدد الترانزستورات لوحدهم، وده اللي هنشوفه في الصفحات الجاية.</p>
+    </section>
+
+      <p>وفيزيائيًا، فيه رقم واحد بيحكم الحكاية: الترانزستور بيحتاج حوالي ٦٠ مللي فولت عشان ينتقل من حالة القفل لحالة الفتح، وده حد قريب من الثابت الحراري في درجة حرارة الغرفة، ومينفعش تقل عنه بالتصميم العادي. عشان كده الجهد مينفعش يفضل ينزل مع الأبعاد زي ما Dennard افترض: لو نزّلته، جهد العتبة يقرب من الصفر والترانزستور ما يقفلش، والتيار بيسرّب. والحل اللي جربته الصناعة كان عزلًا بمواد عالية العزل الكهربائي (high-k) بدل ثاني أكسيد السيليكون الرقيق،<span class="ref">4</span> وده قلّل التسريب لكن ما رجّعش عصر الجهد المنخفض المستمر.</p>
+      <p>والنتيجة العملية اسمها «السيليكون المظلم»: الشريحة فيها ترانزستورات أكثر بكتير من اللي تقدر تشغّلها في نفس اللحظة، لأن ميزانية القدرة محدودة بالتبريد. وده بيظهر في حياتنا اليومية بشكل مباشر: المعالج بيرفع تردد نواة أو نواتين لما الشغل يكون متسلسل، وبينزّل التردد لما كل النواة تشتغل مع بعض. ولهذا السبب الشركات بتحط نواة كبيرة سريعة جنب نواة صغيرة موفّرة، وبتطفي البلوكات اللي مش مستخدمة (power gating). يعني التصميم الحديث بيدير «مين يشتغل» بدل ما يشغّل كل حاجة، والسبب إن تشغيل كل الترانزستورات في نفس الوقت بيسخّن الشريحة لدرجة تمنعها من العمل.</p>
+    <section class="sec" data-aos="fade-up" data-aos-delay="120">
+      <h2><span class="s-num">02</span>الوسيلة التوضيحية</h2>
+      <div class="visual">
+      <div class="ix" id="ix-heat">
+        <div class="ix-top">
+          <p class="ix-name">جرّب بنفسك: التردد ومقاس التصنيع</p>
+          <p class="ix-note">حرّك المسطرتين وشوف التسريب والحرارة والقدرة بيتغيروا إزاي. وبدّل بين التأثيرين عشان تشوف كل واحد لوحده.</p>
+        </div>
+        <div class="row" role="group" aria-label="نوع القدرة المعروضة">
+          <button class="chipbtn on" type="button" data-mode="both" aria-pressed="true">الاتنين</button>
+          <button class="chipbtn" type="button" data-mode="dyn" aria-pressed="false">الديناميكي فقط</button>
+          <button class="chipbtn" type="button" data-mode="leak" aria-pressed="false">التسريب فقط</button>
+        </div>
+        <div class="slider-wrap">
+          <div class="sl-head"><label for="clk">تردد المعالج</label><output id="clk-out" for="clk" dir="ltr">1.0 GHz</output></div>
+          <input type="range" id="clk" min="800" max="5000" step="50" value="1000">
+        </div>
+        <div class="slider-wrap">
+          <div class="sl-head"><label for="node">مقاس التصنيع</label><output id="node-out" for="node" dir="ltr">90 nm</output></div>
+          <input type="range" id="node" min="3" max="90" step="1" value="90">
+        </div>
+
+        <div class="chipviz">
+          <div class="die" id="die"><span class="core"></span></div>
+          <div class="meters">
+            <div class="meter"><span class="mname">القدرة الكلية</span><span class="mval" id="m-pw">—</span><span class="mtrack"><span class="mfill" id="f-pw"></span></span></div>
+            <div class="meter"><span class="mname">حرارة الشريحة</span><span class="mval" id="m-tp">—</span><span class="mtrack"><span class="mfill" id="f-tp"></span></span></div>
+            <div class="meter"><span class="mname">نسبة التسريب</span><span class="mval" id="m-lk">—</span><span class="mtrack"><span class="mfill" id="f-lk"></span></span></div>
+            <div class="meter"><span class="mname">كثافة القدرة</span><span class="mval" id="m-pd">—</span><span class="mtrack"><span class="mfill" id="f-pd"></span></span></div>
+          </div>
+        </div>
+        <p class="warn" id="heat-warn" hidden></p>
+        <p class="ix-note" style="margin-top:10px">ده نموذج تقريبي للتوضيح (V²×f للجزء الديناميكي، وتوزيع أُسّي للتسريب مع الحرارة)، مش محاكاة دقيقة لشريحة معيّنة. الأرقام بتوضّح الاتجاه والمقاييس، مش مواصفات منتج.</p>
+      </div>
+      <p class="cap">الشكل: محاكاة تفاعلية للتسريب والحرارة — المصدر: 2 و3</p>
+      </div>
+    </section>
+
+    <section class="sec" data-aos="fade-up" data-aos-delay="180">
+      <h2><span class="s-num">03</span>الخلاصة</h2>
+      <p>التصغير وقف عند حاجزين: الجهد مينفعش يقل أكتر من حد، والعزل مينفعش يرقّ أكتر من حد، فالتسريب بقى جزءًا ثابتًا من الفاتورة. والحرارة بقت هي القيد اللي بيحدد التردد وعدد النواة اللي تشتغل. النتيجة إن أي مكسب في الأداء بقى لازم يتقاس بالواط، وإن تصميم الخادم الحديث أصبح قرارًا في الطاقة قبل أن يكون قرارًا في الترانزستور.</p>
+    </section>
+
+    <section class="sec" data-aos="fade-up" data-aos-delay="240">
+      <h2><span class="s-num">04</span>المصادر</h2>
+      <ol class="src">
+        <li><span class="src-badge">1</span><span><span class="src-t" dir="ltr">Dennard et al. — Design of ion-implanted MOSFETs with very small physical dimensions, IEEE Journal of Solid-State Circuits, 1974</span><br><a href="https://doi.org/10.1109/JSSC.1974.1050511">https://doi.org/10.1109/JSSC.1974.1050511</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">2</span><span><span class="src-t" dir="ltr">Cornell University, ECE 6765 — Moore’s Law, Voltage, and the Energy of a Wire: Dennard scaling and its end</span><br><a href="https://www.csl.cornell.edu/courses/ece6765/lecture-notes/04_wire_energy_supplement.pdf">csl.cornell.edu/courses/ece6765/lecture-notes/04_wire_energy_supplement.pdf</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">3</span><span><span class="src-t" dir="ltr">Esmaeilzadeh et al. — Dark Silicon and the End of Multicore Scaling, ISCA 2011</span><br><a href="https://cseweb.ucsd.edu/~hadi/doc/paper/2011-isca-dark_silicon.pdf">cseweb.ucsd.edu/~hadi/doc/paper/2011-isca-dark_silicon.pdf</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">4</span><span><span class="src-t" dir="ltr">Wikipedia — High-κ dielectric (العزل العالي بدل ثاني أكسيد السيليكون الرقيق)</span><br><a href="https://en.wikipedia.org/wiki/High-%CE%BA_dielectric">https://en.wikipedia.org/wiki/High-κ_dielectric</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">5</span><span><span class="src-t" dir="ltr">The Register — A closer look at Nvidia’s 120kW DGX GB200 NVL72 rack system (2024)</span><br><a href="https://www.theregister.com/on-prem/2024/03/21/a-closer_look_at_nvidias_120kw_dgx_gb200_nvl72_rack_system/912087">theregister.com — 120kW DGX GB200 NVL72</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+      </ol>
+    </section>
+
+  </main>
+<footer>
+    <span class="f-right">قانون مور وطاقة الخوادم — البرمجة والذكاء الاصطناعي</span>
+    <span class="f-mid">صفحة ٢ من ٥</span>
+    <span class="f-left">فريق المشروع — ديسمبر ٢٠٢٦</span>
+  </footer>
+</section>
+
+<section class="page" id="page-3">
+  <div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span>صفحة ٣<span class="sep">/</span>الطلب على الخدمات الرقمية<span class="sep">/</span><span class="by">إعداد: جنا السيد</span></div>
+  <main>
+
+    <div class="qbox" data-aos="fade-up" data-aos-delay="0">
+      <p class="label">السؤال الفرعي</p>
+      <p>قيّم إلى أي مدى أدى النمو في الطلب على الخدمات الرقمية (السحابة، الذكاء الاصطناعي، الهواتف الذكية) إلى ارتفاع الاستهلاك الكلي للطاقة في مراكز البيانات.</p>
+    </div>
+
+    <section class="sec" data-aos="fade-up" data-aos-delay="60">
+      <h2><span class="s-num">01</span>الشرح</h2>
+      <p>مراكز البيانات هي المكان اللي بتتجمع فيه كل الخدمات الرقمية: البريد، والصور، والفيديوهات، والتطبيقات، وأيضًا تدريب نماذج الذكاء الاصطناعي وتشغيلها. وكل خدمة من دي بتتحول في النهاية إلى عمليات حسابية على خوادم، وكل عملية حسابية بتكلف كهرباء. السؤال هنا مش عن كفاءة الخادم الواحد، بل عن مجموع الخوادم في العالم.</p>
+      <p>الأرقام الرسمية بتقول إن مراكز البيانات استهلكت حوالي ٤١٥ تيراواط-ساعة في ٢٠٢٤، يعني ١٫٥٪ من كهرباء العالم كلها. والنمو سريع: الاستهلاك بيزيد حوالي ١٢٪ في السنة من ٢٠١٧، أي أسرع بأكثر من أربع مرات من نمو الطلب على الكهرباء في باقي القطاعات. والتوقعات إن الرقم يوصل لحوالي ٩٤٥ تيراواط-ساعة سنة ٢٠٣٠، وهو أكبر من استهلاك اليابان كلها من الكهرباء.<span class="ref">1</span><span class="ref">2</span> وأمريكا وحدها كانت ٤٥٪ من استهلاك مراكز البيانات في ٢٠٢٤، وبعدها الصين ٢٥٪ وأوروبا ١٥٪.<span class="ref">3</span></p>
+      <p>والذكاء الاصطناعي هو المحرّك الأكبر في الزيادة دي. مركز بيانات مخصص للذكاء الاصطناعي بيستهلك كهرباء قد ١٠٠ ألف بيت، والأكبر اللي بيت بنى حاليًا ممكن يوصل لعشرين ضعف الرقم ده.<span class="ref">1</span> والسبب إن التدريب بيشغّل آلاف المعالجات مع بعض لمدة أسابيع، ثم بعد كده بييجي التشغيل اليومي للموديل على ملايين الطلبات. يعني الطاقة مش بتخلص بعد التدريب، لكن بتتحول لاستهلاك مستمر.</p>
+      <p>وفي مستوى الرف نفسه، التغيير واضح. رف الخوادم العادي كان بضعة كيلوواطات، أما رف NVIDIA GB200 NVL72 المخصص للذكاء الاصطناعي فقدرته حوالي ١٢٠ كيلوواط في رف واحد.<span class="ref">4</span> الرقم ده مش بس بيأثر على الفاتورة، لكنه بيغيّر تصميم المركز كله: توزيع الكهرباء، والتبريد، والمساحة.</p>
+      <p>وهنا تظهر نقطة مهمة اسمها تأثير الارتداد (rebound effect). لما الكفاءة تزيد، تكلفة العملية الواحدة تقل، فالناس والشركات بيستخدموا عمليات أكثر بنفس الميزانية. النتيجة إن الاستهلاك الكلي ممكن يزيد رغم إن كل عملية بقت أرخص. عمليًا: كفاءة الخوادم تحسّنت حوالي ٩٫٧ مرة بين ٢٠١٠ و٢٠٢٣ حسب SPECpower،<span class="ref">5</span> ومع ذلك استهلاك مراكز البيانات في العالم زاد، لأن عدد الخدمات والعمليات زاد أسرع من تحسّن الكفاءة.</p>
+      <p>والفرق بين التدريب والتشغيل مهم في الحساب: التدريب شغل كثيف لمدة محدودة، لكن التشغيل اليومي بيكبر مع عدد المستخدمين وبيبقى استهلاكًا مستمرًا. ولهذا التوقعات بتقول إن نمو الطلب ما هيقفش بعد موجة التدريب.</p>
+      <p>والهواتف الذكية جزء من الصورة، لكن بطريقة مختلفة. كل موبايل بيستهلك واطات قليلة، لكن عدد الأجهزة بالمليارات، وكل جهاز بيطلب بيانات من مركز بيانات. يعني الضغط الحقيقي مش في الجهاز نفسه، لكن في الطلب اللي بيولّده على الشبكة والخوادم. وده يفسّر ليه استهلاك الفرد الواحد من الخدمات الرقمية بقى مرتبط بعدد الساعات اللي بيقضيها على التطبيقات والسحابة.</p>
+      <p>عشان نقيس الاتجاه ده عند طلاب مدرستنا، جهزنا استطلاع رأي إلكتروني. الأداة اللي تحت بتوضح شكل النتيجة، لكن البيانات اللي فيها توضيحية مش حقيقية، لأن الاستطلاع لسه ما اتنشرش. وأسئلة الاستطلاع النهائية مكتوبة كاملة تحت الأداة، وجاهزة للتنفيذ على أي منصة نماذج.</p>
+    </section>
+
+      <p>وللأرقام سياق مهم. ٤١٥ تيراواط-ساعة رقم كبير في المطلق، لكنه ١٫٥٪ من كهرباء العالم، وده اللي بيخلّي البعض يقول إن المشكلة مبالغ فيها. المقابل إن معدل النمو ١٢٪ في السنة أسرع بأكثر من أربع مرات من نمو الطلب الكلي على الكهرباء، ولو استمر بيدوبل الرقم في أقل من سبع سنين. والتوقعات بتقول إن الطلب يوصل ٩٤٥ تيراواط-ساعة سنة ٢٠٣٠، وإن مراكز البيانات في أمريكا لوحدها هتكون مسؤولة عن حوالي نص النمو في الطلب على الكهرباء هناك، وإن الاستهلاك الأمريكي لمعالجة البيانات هيفوق استهلاك تصنيع كل الصناعات كثيفة الطاقة مجتمعة، من الألومنيوم للأسمنت للكيماويات.</p>
+      <p>وعشان كده الموضوع بقى سؤال سياسة مش سؤال فاتورة كهرباء بس. التقرير نفسه بيقول إن الأثر المحلي لمراكز البيانات أقوى بكتير من نسبتها العالمية، لأن مركزًا واحدًا ممكن يسحب قدرة مدينة صغيرة من شبكة محلية واحدة، فيدخل في طابور توصيل الشبكة، ويأثر على أسعار الكهرباء والطلب على المياه والتبريد في المنطقة. وده بيفسّر ليه الحكومات بدأت تربط الموافقات على البناء بتوافر الطاقة، وبتبحث عن مصادر قريبة ومستقرة، وبتشترط كفاءة أعلى للأجهزة. النقطة المهمة إن كفاءة المعالج بتحل جزءًا من المعادلة، لكن قرار «فين يتبني المركز ومين يغذّيه» هو اللي بيحدد الأثر الحقيقي.</p>
+    <section class="sec" data-aos="fade-up" data-aos-delay="120">
+      <h2><span class="s-num">02</span>الوسيلة التوضيحية</h2>
+      <div class="visual">
+      <div class="ix" id="ix-poll">
+        <div class="ix-top">
+          <p class="ix-name">استطلاع تفاعلي: جاوب وشوف النتيجة</p>
+          <p class="ix-note">جاوب على الأسئلة الأربعة، وهتشوف إجابتك جنب نتيجة عيّنة توضيحية. البيانات دي للعرض فقط ومش بحث حقيقي.</p>
+        </div>
+        <div class="poll" id="poll"></div>
+        <p class="pnote" id="poll-note">العيّنة التوضيحية: ٤٠ إجابة افتراضية لكل سؤال، موزّعة لتوضيح شكل النتيجة. مش بيانات حقيقية ومينفعش تُنشر كبحث.</p>
+
+        <p class="ix-sub">أسئلة الاستطلاع الجاهزة للتنفيذ</p>
+        <ol class="qset">
+          <li>كام ساعة في اليوم بتستخدم فيها خدمات سحابية (تخزين، صور، ملفات) أو أدوات ذكاء اصطناعي؟</li>
+          <li>هل تعرف إن مراكز البيانات بتستهلك حوالي ١٫٥٪ من كهرباء العالم؟ (أعرف الرقم / سمعت عنه / أول مرة أعرفه)</li>
+          <li>في رأيك، هل تحسّن كفاءة المعالجات معناه إن الاستهلاك الكلي للكهرباء بيقل؟ (أيوه / لأ / مش متأكد)</li>
+          <li>هل بتقفل الأجهزة والأجهزة الطرفية بالكامل لما ما بتستخدمهاش؟ (دايمًا / أحيانًا / نادرًا)</li>
+          <li>هل تقبل تدفع أكثر لخدمة رقمية بتستخدم طاقة أنظف؟ (أيوه / لأ / حسب الفرق في السعر)</li>
+          <li>إيه أكبر حاجة ممكن تعملها لتقليل استهلاكك الرقمي؟ (سؤال مفتوح)</li>
+        </ol>
+      </div>
+      <p class="cap">الشكل: استطلاع تفاعلي ببيانات توضيحية + الأسئلة الجاهزة — المصدر: 5 للكفاءة</p>
+      </div>
+    </section>
+
+    <section class="sec" data-aos="fade-up" data-aos-delay="180">
+      <h2><span class="s-num">03</span>الخلاصة</h2>
+      <p>كفاءة المعالج بتقلل الطاقة لكل عملية، لكنها مش بتقلل الاستهلاك الكلي لوحدها. الطلب على الخدمات الرقمية بينمو أسرع من تحسّن الكفاءة، ومراكز البيانات بقت بتستهلك نسبة محسوسة من كهرباء العالم وبتزيد. يعني قانون مور ساعد في تخفيف الضغط، لكنه ما لغاهوش، والفرق بين «طاقة لكل عملية» و«استهلاك كلي» هو مفتاح فهم الموضوع كله.</p>
+    </section>
+
+    <section class="sec" data-aos="fade-up" data-aos-delay="240">
+      <h2><span class="s-num">04</span>المصادر</h2>
+      <ol class="src">
+        <li><span class="src-badge">1</span><span><span class="src-t" dir="ltr">IEA — Energy and AI, Executive summary (2025)</span><br><a href="https://www.iea.org/reports/energy-and-ai/executive-summary">https://www.iea.org/reports/energy-and-ai/executive-summary</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">2</span><span><span class="src-t" dir="ltr">IEA — AI is set to drive surging electricity demand from data centres (news, 10 April 2025)</span><br><a href="https://www.iea.org/news/ai-is-set-to-drive-surging-electricity-demand-from-data-centres-while-offering-the-potential-to-transform-how-the-energy-sector-works">iea.org — data centre electricity demand to ~945 TWh by 2030</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">3</span><span><span class="src-t" dir="ltr">IEA — Energy and AI (full report, PDF)</span><br><a href="https://iea.blob.core.windows.net/assets/ed0483fd-aab4-4cf9-b25a-5aa362b56a2f/EnergyandAI.pdf">iea.blob.core.windows.net — EnergyandAI.pdf</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">4</span><span><span class="src-t" dir="ltr">The Register — One rack, 120kW of compute: DGX GB200 NVL72 (2024)</span><br><a href="https://www.theregister.com/on-prem/2024/03/21/a-closer_look_at_nvidias_120kw_dgx_gb200_nvl72_rack_system/912087">theregister.com — 120kW DGX GB200 NVL72</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">5</span><span><span class="src-t" dir="ltr">SPEC — SPECpower_ssj2008 results, 2010 و2023 (لمقارنة كفاءة الخوادم)</span><br><a href="https://www.spec.org/power_ssj2008/results/">https://www.spec.org/power_ssj2008/results/</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+      </ol>
+    </section>
+
+  </main>
+<footer>
+    <span class="f-right">قانون مور وطاقة الخوادم — البرمجة والذكاء الاصطناعي</span>
+    <span class="f-mid">صفحة ٣ من ٥</span>
+    <span class="f-left">فريق المشروع — ديسمبر ٢٠٢٦</span>
+  </footer>
+</section>
+
+<section class="page" id="page-4">
+  <div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span>صفحة ٤<span class="sep">/</span>خادم ٢٠١٠ وخادم اليوم<span class="sep">/</span><span class="by">إعداد: جني حاتم</span></div>
+  <main>
+
+    <div class="qbox" data-aos="fade-up" data-aos-delay="0">
+      <p class="label">السؤال الفرعي</p>
+      <p>قارن بين خادم عام ٢٠١٠ وخادم حديث من حيث الأداء وسعة الذاكرة واستهلاك الطاقة، باستخدام مقياس أداء موثّق مثل SPECpower_ssj2008.</p>
+    </div>
+
+    <section class="sec" data-aos="fade-up" data-aos-delay="60">
+      <h2><span class="s-num">01</span>الشرح</h2>
+      <p>عشان نقارن خادمين بعدل، لازم نقيسهم بنفس الاختبار. الاختبار المستخدم هنا هو SPECpower_ssj2008، وهو معيار منشور لقياس أداء الخادم مقابل الطاقة اللي بيسحبها على مستويات تحميل مختلفة من ١٠٠٪ لـ١٠٪ ثم في وضع الخمول. النتيجة بتطلع بوحدة ssj_ops/watt، أي عدد العمليات في الثانية لكل واط.<span class="ref">1</span></p>
+      <p>الخادم الأول من ٢٠١٠: HP ProLiant DL380 G6 بمعالجين Xeon X5670، يعني ١٢ نواة بتردد ٢٫٩٣ جيجاهرتز، و١٦ جيجابايت ذاكرة DDR3. عند الحمل الكامل سجّل ٩٠٢٬٤٦٥ عملية في الثانية وهو بيسحب ٢٤٩ واط، وفي وضع الخمول ٦٨ واط، والنتيجة الإجمالية ٢٫٧٨٠ عملية لكل واط.<span class="ref">1</span> المعالج نفسه تصنيع ٣٢ نانومتر وحد أقصى للطاقة ٩٥ واط، وبيتحمل لحد ٢٨٨ جيجابايت ذاكرة.<span class="ref">3</span></p>
+      <p>الخادم الثاني من ٢٠٢٣: Dell PowerEdge C6615 بمعالج EPYC 8534P بـ٦٤ نواة، و٩٦ جيجابايت ذاكرة DDR5. النتيجة المنشورة لثلاث عقد مع بعض: ٢١٬٣١١٬٥٦١ عملية في الثانية عند ٦٣٢ واط، والنتيجة الإجمالية ٢٧٬٠١٠ عملية لكل واط.<span class="ref">2</span> لو قسمنا على عدد العقد، العقدة الواحدة بتعمل حوالي ٧٫١ مليون عملية وهو بيسحب حوالي ٢١١ واط، والخمول حوالي ٤٦ واط للعقدة.</p>
+      <p>المقارنة المباشرة بتبقى كده: نفس الخادم بيقدم أداء أعلى بحوالي ٧٫٩ مرة، بذاكرة أكبر ٦ مرات، بأنوية أكثر ٥٫٣ مرة، وبطاقة أقل شوية عند الحمل الكامل. والنتيجة النهائية إن الطاقة لكل عملية قلت بحوالي ٩٫٣ مرة في ١٣ سنة. الرقم ده هو اللي بيفسّر إزاي مراكز البيانات قدرت تستوعب طلبًا أكبر بكثير بنفس مستوى الكهرباء تقريبًا في بعض الفترات.</p>
+      <p>وفي تفصيلة مهمة: استهلاك الخمول. الخادم في ٢٠١٠ كان بيسحب ٦٨ واط وهو مش بيعمل حاجة، والخادم الحديث حوالي ٤٦ واط للعقدة. الفرق ده صغير في الرقم المطلق، لكنه مهم جدًا لأن الخوادم بتقضي وقتًا طويلًا في تحميل منخفض، ومراكز البيانات بتقيس كفاءتها على منحنى التحميل كله مش على نقطة واحدة. ولهذا السبب الاختبار بيقيس ١١ نقطة، والنتيجة الإجمالية بتطلع من مجموع العمليات على مجموع الطاقة.<span class="ref">1</span></p>
+      <p>بس لازم نكون دقيقين في حدود المقارنة. الاختبار بيقيس حمل Java محدد، والخادم الحديث في النتيجة المنشورة جه في إعداد ثلاث عقد، فالأرقام لكل عقدة محسوبة بالقسمة، مش منشورة لوحدها. كذلك الاختبار مش بيقيس الذكاء الاصطناعي، اللي بيستخدم كروت GPU وطاقة أعلى بكتير. يعني النتيجة بتقول إن الخادم العام بقى أكفأ بمرات، لكنها مش بتقول إن مركز بيانات ذكاء اصطناعي بقى أكفأ بنفس النسبة.</p>
+      <p>الاستنتاج إن التصغير والتطوير المعماري حققوا مكسبًا حقيقيًا في كفاءة الخادم الواحد: حوالي عُشر الطاقة لكل عملية. لكن المكسب ده اتقابل مع نمو الطلب، فالمحصلة على مستوى العالم كانت زيادة في الاستهلاك الكلي، وده اللي شفناه في الصفحة اللي فاتت.</p>
+    </section>
+
+      <p>والتغيير بين الخادمين مش في المعالج بس. خادم ٢٠١٠ كان فيه ٤ شرائح ذاكرة DDR3 بسرعة ١٠٦٦ ميجاترانسفر، يعني ١٦ جيجابايت بطاقة تمرير محدودة جدًا بالنسبة لعدد الأنوية، وكان متحكم الذاكرة في شريحة منفصلة على اللوحة. الخادم الحديث فيه ٦ شرائح DDR5 بسرعة ٤٨٠٠، يعني ٩٦ جيجابايت وباندويد أكبر لكل نواة، ومتحكم الذاكرة جوه المعالج نفسه. الفرق ده مهم لأن الخادم بيقضي جزءًا كبيرًا من وقته مستنيًا البيانات من الذاكرة، وكل انتظار معناه واطات بتتصرف من غير شغل. ولهذا كفاءة الخادم بقت تُقاس على منحنى التحميل كله، مش على نقطة الحمل الكامل.</p>
+      <p>لكن ليه تحسّن الكفاءة ٩٫٣ مرة ما قلّلش الاستهلاك الكلي؟ لأن الكفاءة بتخفض تكلفة العملية، والسوق بيرد بزيادة عدد العمليات. في ٢٠١٠ كان الخادم بيخدم مواقع وتطبيقات ويب، وفي ٢٠٢٣ بقى فيه تدريب نماذج وتشغيلها، وكلاهما شغل جديد ما كانش موجود أصلًا. ورف الذكاء الاصطناعي الحديث بيسحب حوالي ١٢٠ كيلوواط، يعني مئات المرات قدرة خادم ٢٠١٠، فرف واحد بيستهلك كهرباء ما كانش ممكن يتخيلها أحد سنة ٢٠١٠. المحصلة إن الاستهلاك الكلي بيتحدد بعدد الخوادم ونوع الشغل، والكفاءة بتحدد تكلفة الوحدة بس.</p>
+      <p>وفي حاجة تانية اتغيرت وهي إدارة الطاقة نفسها. استهلاك الخادم الحديث بينزل مع الحمل: من حوالي ٢١١ واط عند الحمل الكامل لحوالي ٤٦ واط في الخمول، والخادم القديم من ٢٤٩ واط لـ٦٨ واط، وده منحنى التحميل اللي بيقيسه الاختبار نفسه. الفرق في وضع الخمول مش تفصيلة صغيرة: الخوادم بتقضي وقتًا طويلًا في تحميل منخفض، والفرق ده بيتكرر على آلاف الأجهزة. ولهذا الاختبار بيقيس ١١ نقطة تحميل، والنتيجة الإجمالية بتطلع من مجموع العمليات على مجموع الطاقة، مش من نقطة واحدة.</p>
+    <section class="sec" data-aos="fade-up" data-aos-delay="120">
+      <h2><span class="s-num">02</span>الوسيلة التوضيحية</h2>
+      <div class="visual">
+      <div class="ix" id="ix-cmp">
+        <div class="ix-top">
+          <p class="ix-name">قارن بنفسك: بدّل بين الخادمين</p>
+          <p class="ix-note">اختر ٢٠١٠ أو ٢٠٢٣، وشوف الأداء والذاكرة والأنوية والقدرة. النسب محسوبة من الأرقام المنشورة.</p>
+        </div>
+        <div class="row" role="group" aria-label="اختيار الخادم">
+          <button class="chipbtn" type="button" data-pick="old" aria-pressed="false">خادم ٢٠١٠</button>
+          <button class="chipbtn on" type="button" data-pick="new" aria-pressed="true">خادم ٢٠٢٣</button>
+        </div>
+        <div class="cmp" id="cmp">
+          <div class="crow"><span class="ck">الأداء</span><span class="ctrack"><span class="cfill old" data-k="perf" data-sys="old"></span></span><span class="cval" data-v="perf" data-sys="old"></span></div>
+          <div class="crow"><span class="ck"></span><span class="ctrack"><span class="cfill" data-k="perf" data-sys="new"></span></span><span class="cval" data-v="perf" data-sys="new"></span></div>
+          <div class="crow"><span class="ck">الذاكرة</span><span class="ctrack"><span class="cfill old" data-k="mem" data-sys="old"></span></span><span class="cval" data-v="mem" data-sys="old"></span></div>
+          <div class="crow"><span class="ck"></span><span class="ctrack"><span class="cfill" data-k="mem" data-sys="new"></span></span><span class="cval" data-v="mem" data-sys="new"></span></div>
+          <div class="crow"><span class="ck">الأنوية</span><span class="ctrack"><span class="cfill old" data-k="cores" data-sys="old"></span></span><span class="cval" data-v="cores" data-sys="old"></span></div>
+          <div class="crow"><span class="ck"></span><span class="ctrack"><span class="cfill" data-k="cores" data-sys="new"></span></span><span class="cval" data-v="cores" data-sys="new"></span></div>
+          <div class="crow"><span class="ck">القدرة</span><span class="ctrack"><span class="cfill old" data-k="power" data-sys="old"></span></span><span class="cval" data-v="power" data-sys="old"></span></div>
+          <div class="crow"><span class="ck"></span><span class="ctrack"><span class="cfill" data-k="power" data-sys="new"></span></span><span class="cval" data-v="power" data-sys="new"></span></div>
+        </div>
+        <div class="ratio">
+          <div><p class="rk">الأداء</p><p class="rv" id="r-perf">—</p></div>
+          <div><p class="rk">الذاكرة</p><p class="rv" id="r-mem">—</p></div>
+          <div><p class="rk">الكفاءة (ops/W)</p><p class="rv" id="r-eff">—</p></div>
+        </div>
+        <p class="ix-note" style="margin-top:10px" id="cmp-note">—</p>
+      </div>
+      <div class="tbl-wrap" style="margin-top:12px">
+      <table class="tbl">
+        <thead><tr><th>البند</th><th>خادم ٢٠١٠ (DL380 G6)</th><th>خادم ٢٠٢٣ (C6615)</th><th>الفرق</th></tr></thead>
+        <tbody>
+          <tr><td>الأنوية</td><td class="num" dir="ltr">١٢ نواة</td><td class="num" dir="ltr">٦٤ نواة</td><td class="num" dir="ltr">×٥٫٣</td></tr>
+          <tr><td>الذاكرة</td><td class="num" dir="ltr">١٦ GB DDR3</td><td class="num" dir="ltr">٩٦ GB DDR5</td><td class="num" dir="ltr">×٦</td></tr>
+          <tr><td>الأداء (ssj_ops)</td><td class="num" dir="ltr">٩٠٢٬٤٦٥</td><td class="num" dir="ltr">٧٫١ مليون</td><td class="num" dir="ltr">×٧٫٩</td></tr>
+          <tr><td>القدرة عند الحمل الكامل</td><td class="num" dir="ltr">٢٤٩ W</td><td class="num" dir="ltr">٢١١ W</td><td class="num" dir="ltr">أقل</td></tr>
+          <tr><td>الكفاءة (ssj_ops/W)</td><td class="num" dir="ltr">٣٬٦٣٠</td><td class="num" dir="ltr">٣٣٬٧٠٣</td><td class="num" dir="ltr">×٩٫٣</td></tr>
+        </tbody>
+      </table>
+      <p class="cap">جدول: مقارنة كمية ونوعية — من نتائج SPECpower_ssj2008 المنشورة. أرقام ٢٠٢٣ لكل عقدة من نتيجة ثلاث عقد.</p>
+      </div>
+      <p class="cap">الشكل: مقارنة تفاعلية بين خادمين على نفس الاختبار — المصادر: 1، 2، 3</p>
+      </div>
+    </section>
+
+    <section class="sec" data-aos="fade-up" data-aos-delay="180">
+      <h2><span class="s-num">03</span>الخلاصة</h2>
+      <p>الخادم الحديث بيعمل شغلًا أكثر بمرات وبطاقة أقل، والطاقة لكل عملية قلت حوالي ٩٫٣ مرة في ١٣ سنة. المكسب ده جه من التصغير وتحسين التصميم وإدارة الطاقة، مش من رفع التردد. لكن المكسب في الخادم الواحد مش معناه مكسب في الاستهلاك الكلي، لأن عدد الخوادم وأنواع الشغل اتغيروا بالكامل في نفس الفترة.</p>
+    </section>
+
+    <section class="sec" data-aos="fade-up" data-aos-delay="240">
+      <h2><span class="s-num">04</span>المصادر</h2>
+      <ol class="src">
+        <li><span class="src-badge">1</span><span><span class="src-t" dir="ltr">SPEC — SPECpower_ssj2008: HP ProLiant DL380 G6 (2× Xeon X5670), 2010</span><br><a href="https://www.spec.org/power_ssj2008/results/res2010q2/power_ssj2008-20100406-00249.html">spec.org/power_ssj2008/results/res2010q2/…-00249.html</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">2</span><span><span class="src-t" dir="ltr">SPEC — SPECpower_ssj2008: Dell PowerEdge C6615 (EPYC 8534P), 2023</span><br><a href="https://www.spec.org/power_ssj2008/results/res2023q4/power_ssj2008-20231010-01324.html">spec.org/power_ssj2008/results/res2023q4/…-01324.html</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">3</span><span><span class="src-t" dir="ltr">Intel ARK — Xeon Processor X5670 specifications</span><br><a href="https://www.intel.com/content/www/us/en/products/sku/47920/intel-xeon-processor-x5670-12m-cache-2-93-ghz-6-40-gts-intel-qpi/specifications.html">intel.com — Xeon X5670 specifications</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">4</span><span><span class="src-t" dir="ltr">AMD — EPYC 9754 specifications (128 نواة، 360W)</span><br><a href="https://www.amd.com/en/products/processors/server/epyc/4th-generation-9004-and-8004-series/amd-epyc-9754.html">amd.com — EPYC 9754</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+      </ol>
+    </section>
+
+  </main>
+<footer>
+    <span class="f-right">قانون مور وطاقة الخوادم — البرمجة والذكاء الاصطناعي</span>
+    <span class="f-mid">صفحة ٤ من ٥</span>
+    <span class="f-left">فريق المشروع — ديسمبر ٢٠٢٦</span>
+  </footer>
+</section>
+
+<section class="page" id="page-5">
+  <div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span>صفحة ٥<span class="sep">/</span>المعالجات المتخصصة<span class="sep">/</span><span class="by">إعداد: جني علي</span></div>
+  <main>
+
+    <div class="qbox" data-aos="fade-up" data-aos-delay="0">
+      <p class="label">السؤال الفرعي</p>
+      <p>قيّم إلى أي مدى ساعدت المعالجات المتخصصة (GPU/TPU) في تحسين كفاءة استهلاك الطاقة في الخوادم بعد تباطؤ قانون مور، مع جدول يقارن البدائل.</p>
+    </div>
+
+    <section class="sec" data-aos="fade-up" data-aos-delay="60">
+      <h2><span class="s-num">01</span>الشرح</h2>
+      <p>لما التصغير وقف يدي مكاسب كبيرة، الصناعة غيّرت السؤال من «إزاي نعمل ترانزستورات أكثر؟» إلى «إزاي نعمل شغلًا أكثر بنفس الواط؟». الإجابة كانت في المعالجات المتخصصة: بدل معالج عام بيعمل كل حاجة بشكل متوسط، نبني وحدة مصممة لعملية واحدة تتكرر ملايين المرات، ونعملها بكفاءة عالية جدًا.</p>
+      <p>المعالج العام (CPU) عنده أنوية قليلة لكن معقدة، وكل نواة بتنفذ تعليمات متنوعة بالترتيب، وعنده ذاكرة مخبأة كبيرة ومنطق للتحكم. التصميم ده ممتاز للمهام المتفرقة، لكنه مش الأفضل لمضاعفة مصفوفات ضخمة. كارت الرسوميات (GPU) عنده آلاف الأنوية الصغيرة اللي بتنفذ نفس العملية على بيانات مختلفة في نفس الوقت، وده بالظبط اللي محتاجه تدريب الشبكات العصبية. ووحدة TPU من جوجل مبنية على مصفوفة ضرب حسابي (systolic array) بتنفذ عمليات المصفوفات في مسار بيانات ثابت بأقل حركة ممكنة للبيانات.</p>
+      <p>والفرق في الأرقام كبير. معالج خادم حديث زي EPYC 9754 عنده ١٢٨ نواة وحد طاقة ٣٦٠ واط، وقدرته الحسابية في الدقة المفردة حوالي ٩ تيرافلوبس (تقدير محسوب من عدد الأنوية والتردد).<span class="ref">4</span> كارت H100 من NVIDIA حد طاقته ٧٠٠ واط، وبيدي ٩٨٩ تيرافلوبس في دقة FP16 بدون الاستفادة من التباعد، والرقم بيضاعف لحد ١٬٩٧٩ مع التباعد.<span class="ref">1</span> ووحدة TPU v4 بتدي ٢٧٥ تيرافلوبس في دقة bf16، ومتوسط طاقتها حوالي ٢٠٠ واط للشريحة.<span class="ref">2</span></p>
+      <p>لكن المقارنة لازم تكون عادلة. جزء كبير من الفرق جاي من الدقة الحسابية: FP32 في المعالج العام مقابل FP16 وbf16 في المسرّعات، وأرقام الذروة المعلنة مش بتتحقق في كل برنامج. ولهذا السبب جوجل نفسها نشرت مقارنة على شغل حقيقي: TPU v4 كان أسرع من A100 بمرة وربع لمرة وسبعة أعشار، وبيستهلك كهرباء أقل بمرة وثلث لمرة وتسعة أعشار على أحمال تدريب من نوع MLPerf، ومتوسط الطاقة المقاسة أثناء تدريب BERT كان ١٩٧ واط للشريحة مقابل ٣٨٠ واط.<span class="ref">3</span></p>
+      <p>والتحسّن بين الأجيال واضح كذلك: TPU v4 تفوّق على TPU v3 بأداء أعلى ٢٫١ مرة، وبكفاءة أعلى ٢٫٧ مرة لكل واط.<span class="ref">2</span> الرقم ده مهم لأنه جاي من نفس العائلة ونفس البرمجيات، فالمقارنة فيه عادلة أكثر.</p>
+      <p>وفيه حدود للتخصص. الوحدة المتخصصة ممتازة في العملية اللي اتصممت لها، وضعيفة في غيرها. ولو الشغل مش مستغل للوحدة بالكامل، الكفاءة تنزل بسرعة. كذلك حركة البيانات من الذاكرة للوحدة بتاكل طاقة كبيرة، ولهذا التصميمات الحديثة بتحط ذاكرة قريبة جدًا من الحساب. والخلاصة إن المعالجات المتخصصة حلّت جزءًا من مشكلة الطاقة، لكنها نقلت التحدي من الترانزستور إلى الذاكرة والبرمجيات.</p>
+    </section>
+
+      <p>والسبب إن المصفوفة الحسابية بتناسب الوحدة المتخصصة أكثر من المعالج العام: العملية نفسها (ضرب وجمع) بتتكرر على ملايين الأرقام، فالوحدة تقدر ترتّب الأنوية في شبكة وتحرّك النتيجة من نواة لنواة بدل ما ترجع للذاكرة كل مرة. تقليل حركة البيانات هو أهم جزء في الحكاية، لأن نقل البايت من الذاكرة بيكلّف طاقة أكبر من العملية الحسابية نفسها. ووحدة TPU v4 فيها كمان معالج مساعد مخصص لتضمينات البحث والتوصيات، بيسرّعها ٥ لـ٧ مرات وياخد ٥٪ من مساحة الشريحة وقدرتها فقط.</p>
+      <p>وفيه سبب ثالث للفرق: الدقة. نفس العملية في FP32 بتاكل طاقة أكثر من FP16 أو INT8، لأن كل عملية بتحرّك بتات أكثر وبتستخدم دوائر أعرض. ولهذا المسرّعات بتنزّل الدقة مع تقنيات تعويض، والمقارنة العادلة بين وحدة ووحدة لازم تكون على نفس الدقة ونفس الحمل، وإلا الرقم بيبقى مضلّل.</p>
+      <p>والحدود برضه عملية. الوحدة المتخصصة بتوصل لكفاءتها القصوى لما الشغل يملاها بالكامل، ولو الشغل صغير أو مش منتظم بتبقى نسبة الاستغلال منخفضة والطاقة لكل عملية تزيد. والدقة الحسابية بتفرق: نفس العملية في FP32 بتستهلك أكثر من FP16 أو INT8، ولهذا المسرّعات بتستخدم دقات أقل مع تقنيات تعويض. وأخيرًا البرمجيات: مكتبة أو مترجم مش كفء بيضيّع المكسب كله، ولهذا الشركات بتبني بيئتها الخاصة (CUDA أو XLA) وتقيس بأحمال حقيقية زي MLPerf بدل أرقام الذروة.</p>
+      <p>والاختيار بين التلاتة مش مسابقة سرعة، لكن سؤال «إيه شكل الشغل؟». لو الشغل منطق متفرّق وقرارات وملفات، المعالج العام هو الأنسب لأن أنويته القليلة قادرة على التعامل مع التعليمات المتنوعة، والمسرّع هيقضي وقته مستنيًا. ولو الشغل مصفوفات ضخمة بنفس الشكل ملايين المرات، الوحدة المتخصصة بتكسب بفارق كبير في الطاقة لكل عملية، وده بالظبط حال تدريب الشبكات العصبية. ولهذا الخوادم الحديثة بقت تجمع النوعين في نفس الجهاز بدل ما تختار واحد.</p>
+    <section class="sec" data-aos="fade-up" data-aos-delay="120">
+      <h2><span class="s-num">02</span>الوسيلة التوضيحية</h2>
+      <div class="visual">
+      <div class="ix" id="ix-accel">
+        <div class="ix-top">
+          <p class="ix-name">نفس الشغل على ثلاث وحدات</p>
+          <p class="ix-note">اختر وحدة، وحدد حجم الشغل، وشوف الوقت والطاقة لكل واحدة. الأرقام من المواصفات المعلنة، والوقت والطاقة محسوبين.</p>
+        </div>
+        <div class="row" role="group" aria-label="اختيار الوحدة">
+          <button class="chipbtn" type="button" data-dev="cpu" aria-pressed="false">CPU</button>
+          <button class="chipbtn on" type="button" data-dev="gpu" aria-pressed="true">GPU</button>
+          <button class="chipbtn" type="button" data-dev="tpu" aria-pressed="false">TPU</button>
+        </div>
+        <div class="slider-wrap">
+          <div class="sl-head"><label for="job">حجم الشغل</label><output id="job-out" for="job" dir="ltr">10¹⁸ عملية</output></div>
+          <input type="range" id="job" min="15" max="19" step="1" value="18">
+        </div>
+        <div class="accel-bars" id="accel-bars">
+          <div class="abar"><span class="an">القدرة</span><span class="atrack" data-k="power" data-dev="cpu"></span><span class="aval" data-v="power" data-dev="cpu"></span></div>
+          <div class="abar"><span class="an"></span><span class="atrack" data-k="power" data-dev="gpu"></span><span class="aval" data-v="power" data-dev="gpu"></span></div>
+          <div class="abar"><span class="an"></span><span class="atrack" data-k="power" data-dev="tpu"></span><span class="aval" data-v="power" data-dev="tpu"></span></div>
+          <div class="abar"><span class="an">السرعة</span><span class="atrack" data-k="perf" data-dev="cpu"></span><span class="aval" data-v="perf" data-dev="cpu"></span></div>
+          <div class="abar"><span class="an"></span><span class="atrack" data-k="perf" data-dev="gpu"></span><span class="aval" data-v="perf" data-dev="gpu"></span></div>
+          <div class="abar"><span class="an"></span><span class="atrack" data-k="perf" data-dev="tpu"></span><span class="aval" data-v="perf" data-dev="tpu"></span></div>
+        </div>
+        </div>
+        <div class="ratio">
+          <div><p class="rk">وقت الشغل</p><p class="rv" id="a-time">—</p></div>
+          <div><p class="rk">الطاقة المستهلكة</p><p class="rv" id="a-energy">—</p></div>
+          <div><p class="rk">الشغل لكل واط</p><p class="rv" id="a-eff">—</p></div>
+        </div>
+        <p class="ix-note" style="margin-top:10px" id="accel-note">—</p>
+      </div>
+      <div class="tbl-wrap" style="margin-top:12px">
+      <table class="tbl">
+        <thead><tr><th>الوحدة</th><th>الدقة</th><th>القدرة</th><th>الذروة المعلنة</th><th>الشغل لكل واط</th><th>الأنسب لـ</th></tr></thead>
+        <tbody>
+          <tr><td>CPU — EPYC 9754</td><td>FP32</td><td class="num" dir="ltr">٣٦٠ W</td><td class="num" dir="ltr">٩٫٢ TFLOPS</td><td class="num" dir="ltr">٢٦ GF/W</td><td>مهام متفرقة ومنطق عام</td></tr>
+          <tr><td>GPU — H100 SXM</td><td>FP16</td><td class="num" dir="ltr">٧٠٠ W</td><td class="num" dir="ltr">٩٨٩ TFLOPS</td><td class="num" dir="ltr">١٬٤١٣ GF/W</td><td>تدريب وتشغيل شبكات كبيرة</td></tr>
+          <tr><td>TPU v4</td><td>bf16</td><td class="num" dir="ltr">٢٠٠ W</td><td class="num" dir="ltr">٢٧٥ TFLOPS</td><td class="num" dir="ltr">١٬٣٧٥ GF/W</td><td>مصفوفات ضخمة داخل منظومة جوجل</td></tr>
+        </tbody>
+      </table>
+      <p class="cap">جدول: مقارنة البدائل — الأرقام من المواصفات المعلنة، والقدرة لـTPU متوسط مقاس. الفروق في الدقة جزء من سبب الفرق في الكفاءة.</p>
+      </div>
+      <p class="cap">الشكل: مُقارن CPU وGPU وTPU على نفس الشغل — المصادر: 1، 2، 4</p>
+      </div>
+    </section>
+
+    <section class="sec" data-aos="fade-up" data-aos-delay="180">
+      <h2><span class="s-num">03</span>الخلاصة</h2>
+      <p>بعد ما التصغير قلّ مكسبه، الكفاءة جت من التصميم: وحدة متخصصة بتعمل نفس العملية بكفاءة أعلى بمرات من معالج عام، وبطاقة أقل لكل عملية. لكن التخصص بيشتغل لما الشغل يناسبه، وبيحتاج برمجيات واستغلال كامل. يعني قانون مور ما ماتش، لكنه بقى واحد من عدة أدوات، مش الأداة الوحيدة.</p>
+    </section>
+
+    <section class="sec" data-aos="fade-up" data-aos-delay="240">
+      <h2><span class="s-num">04</span>المصادر</h2>
+      <ol class="src">
+        <li><span class="src-badge">1</span><span><span class="src-t" dir="ltr">NVIDIA — H100 Tensor Core GPU specifications (FP16: 989 TFLOPS كثيفة، 700W)</span><br><a href="https://www.nvidia.com/en-us/data-center/h100/">https://www.nvidia.com/en-us/data-center/h100/</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">2</span><span><span class="src-t" dir="ltr">Google Cloud — TPU v4 enables performance, energy and CO2e efficiency gains (2023)</span><br><a href="https://cloud.google.com/blog/topics/systems/tpu-v4-enables-performance-energy-and-co2e-efficiency-gains">cloud.google.com/blog — TPU v4 efficiency gains</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">3</span><span><span class="src-t" dir="ltr">Jouppi et al. — TPU v4: An Optically Reconfigurable Supercomputer for Machine Learning, ISCA 2023</span><br><a href="https://arxiv.org/abs/2304.01433">https://arxiv.org/abs/2304.01433</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+        <li><span class="src-badge">4</span><span><span class="src-t" dir="ltr">AMD — EPYC 9754 specifications (128 نواة، 360W)</span><br><a href="https://www.amd.com/en/products/processors/server/epyc/4th-generation-9004-and-8004-series/amd-epyc-9754.html">amd.com — EPYC 9754</a><br>اتُفتح في ١٩ ديسمبر ٢٠٢٦</span></li>
+      </ol>
+    </section>
+
+  </main>
+<footer>
+    <span class="f-right">قانون مور وطاقة الخوادم — البرمجة والذكاء الاصطناعي</span>
+    <span class="f-mid">صفحة ٥ من ٥</span>
+    <span class="f-left">فريق المشروع — ديسمبر ٢٠٢٦</span>
+  </footer>
+</section>
+
+
+</div>
+<script>
+  /* ===== التأثيرات =====
+     كل تأثير ليه: اسمه، نوعه، مقاسه، حروفه، والألوان بتاعته (theme).
+     أول أربع (أكواد/عربي/إنجليزي) حروف نازلة، والرمل حبيبات، والموجات خطوط كهربا. */
+  var EFFECTS = {
+    codes:  { name: 'أكواد',        kind: 'chars', size: 15, theme: 'teal',     chars: '0123456789ABCDEF<>/[]{}=+*#' },
+    arabic: { name: 'حروف عربي',    kind: 'chars', size: 17, theme: 'desert',   chars: 'أبتثجحخدذرزسشصضطظعغفقكلمنهوي' },
+    latin:  { name: 'حروف إنجليزي', kind: 'chars', size: 16, theme: 'burgundy', chars: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz' },
+    sand:   { name: 'رمل',          kind: 'sand',              theme: 'desert' },
+    waves:  { name: 'موجات طاقة',   kind: 'waves',             theme: 'electric' }
+  };
+
+  /* ألوان كل دنيا: سما، توهج الأفق، خط الأفق، الشبكة، الكتل، ولون الحروف */
+  var THEMES = {
+    teal: {
+      sky: ['#04141a', '#07222b', '#0b3038'],
+      bloom: ['rgba(40,190,220,0)', 'rgba(70,215,240,.26)', 'rgba(150,245,255,.46)', 'rgba(40,190,220,0)'],
+      hline: ['rgba(120,235,255,.04)', 'rgba(195,250,255,.6)', 'rgba(120,235,255,.04)'],
+      grid: '110,205,225', line: '120,210,230',
+      block: '125,235,252', glow: 'rgba(90,225,255,.85)',
+      fg: '150,225,240', solid: '#218da0', scene: 'grid'
+    },
+    /* صحراوي: سما غروب دافية، ورمل */
+    desert: {
+      sky: ['#2a1408', '#5b2b10', '#9a5620'],
+      bloom: ['rgba(255,190,110,0)', 'rgba(255,196,120,.24)', 'rgba(255,226,170,.42)', 'rgba(255,190,110,0)'],
+      hline: ['rgba(255,205,140,.05)', 'rgba(255,235,190,.62)', 'rgba(255,205,140,.05)'],
+      grid: '225,175,120', line: '235,190,140',
+      block: '250,215,160', glow: 'rgba(255,210,140,.85)',
+      fg: '255,214,150', solid: '#f0b96a', scene: 'dunes'
+    },
+    /* إنجليزي: نبيتي */
+    burgundy: {
+      sky: ['#160510', '#330b1b', '#521428'],
+      bloom: ['rgba(190,50,105,0)', 'rgba(200,70,120,.24)', 'rgba(240,150,185,.40)', 'rgba(190,50,105,0)'],
+      hline: ['rgba(240,160,195,.05)', 'rgba(255,205,225,.55)', 'rgba(240,160,195,.05)'],
+      grid: '215,130,165', line: '225,145,180',
+      block: '245,170,200', glow: 'rgba(235,120,165,.85)',
+      fg: '245,180,205', solid: '#c9557e', scene: 'grid'
+    },
+    /* موجات الطاقة: كهربا صفرة وبرق */
+    electric: {
+      sky: ['#08090f', '#12141f', '#1d2133'],
+      bloom: ['rgba(255,220,90,0)', 'rgba(255,225,110,.20)', 'rgba(255,245,180,.42)', 'rgba(255,220,90,0)'],
+      hline: ['rgba(255,235,140,.06)', 'rgba(255,250,205,.65)', 'rgba(255,235,140,.06)'],
+      grid: '215,200,120', line: '225,210,130',
+      block: '255,240,170', glow: 'rgba(255,235,120,.9)',
+      fg: '255,232,130', solid: '#ffe066', scene: 'grid'
+    }
+  };
+
+  var DEFAULT_EFFECT = 'codes';
+  var currentEffect = EFFECTS[DEFAULT_EFFECT];
+  var currentTheme = THEMES[currentEffect.theme] || THEMES.teal;
+
+  /* مفتاح المطر: بيشغّل/بيقفل طبقة الحبيبات (حروف، رمل، موجات، برق) بس.
+     التأثير نفسه وألوان الصفحة ومشهد الهيرو بيفضلوا زي ما هما. */
+  var rainOn = document.documentElement.getAttribute('data-rain') !== 'off';
+
+  /* نغيّر التأثير الحالي + ألوانه، ونسجّله على <html> عشان نسخة "حفظ نسخة" تفتح بيه */
+  function setEffect(id) {
+    if (!EFFECTS[id]) { id = DEFAULT_EFFECT; }
+    currentEffect = EFFECTS[id];
+    currentTheme = THEMES[currentEffect.theme] || THEMES.teal;
+    document.documentElement.setAttribute('data-effect', id);
+    if (window.heroRebuild) { window.heroRebuild(); }   /* لو الهيرو شغال، نعيد رسم ألوانه */
+  }
+
+  /* التأثير اللي الموقع بيفتح بيه: المحفوظ في المتصفح، وإلا اللي جوه الملف نفسه */
+  (function () {
+    var id = DEFAULT_EFFECT;
+    var baked = document.documentElement.getAttribute('data-effect');
+    if (baked && EFFECTS[baked]) { id = baked; }
+    setEffect(id);
+  })();
+
+  /* ===== مطر الماتريكس: حروف بتقع على الشاشة، من غير أي خلفية ===== */
+  /* الصفحة اللي وراه بتبان عادي، مفيش مستطيل غامق بيتغطى */
+  var rainRunning = false;
+  function matrixRain() {
+    if (rainRunning) { return; }
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+    if (!window.requestAnimationFrame) { return; }
+    rainRunning = true;
+
+    var RAIN_COLOR = currentTheme.solid;  /* لون الحروف جاي من ألوان التأثير */
+    var DURATION = 470;         /* مدة المطر: نص ثانية تقريبًا */
+    var FADE = 120;             /* مدة الاختفاء */
+
+    var cv = document.createElement('canvas');
+    cv.className = 'rain';
+    cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;z-index:9999;' +
+      'pointer-events:none;background:transparent;opacity:1;' +
+      'transition:opacity ' + FADE + 'ms linear';
+    document.body.appendChild(cv);
+    var ctx = cv.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var fs = 15, cols = 0, drops = [], w = 0, h = 0;
+    var CHARS = currentEffect.chars || EFFECTS.codes.chars;  /* حروف التأثير الحالي */
+    var TAIL = 7;   /* عدد الحروف في ديل كل عمود */
+
+    function charAt() { return CHARS.charAt(Math.floor(Math.random() * CHARS.length)); }
+
+    function size() {
+      w = window.innerWidth; h = window.innerHeight;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fs = (currentEffect.size || 15) - (w < 480 ? 2 : 0);
+      cols = Math.ceil(w / fs);
+      drops = [];
+      for (var i = 0; i < cols; i++) {
+        var chars = [];
+        for (var k = 0; k < TAIL; k++) { chars.push(charAt()); }
+        drops.push({
+          y: -Math.random() * (h / fs) - 1,     /* كل عمود يبدأ من فوق بمكان مختلف */
+          sp: 1.5 + Math.random() * 1.1,        /* سرعة النزول بالسطر */
+          chars: chars
+        });
+      }
+      ctx.clearRect(0, 0, w, h);
+    }
+    size();
+    window.addEventListener('resize', size);
+
+    var raf = 0, done = false, stopTimer = 0;
+
+    function stop() {
+      if (done) { return; }
+      done = true;
+      if (raf) { cancelAnimationFrame(raf); }
+      if (stopTimer) { clearTimeout(stopTimer); }
+      window.removeEventListener('resize', size);
+      cv.style.opacity = '0';
+      setTimeout(function () {
+        if (cv.parentNode) { cv.parentNode.removeChild(cv); }
+        rainRunning = false;
+      }, FADE + 40);
+    }
+
+    function frame() {
+      if (done) { return; }
+      /* بنمسح اللي رسمناه في الفريم اللي فات بس، من غير أي تعبئة لون */
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = '700 ' + fs + 'px ui-monospace,Menlo,Consolas,monospace';
+      ctx.textBaseline = 'top';
+      for (var i = 0; i < cols; i++) {
+        var d = drops[i];
+        d.y += d.sp;
+        /* لما نعدّي سطر جديد، بنزوّد حرف في الأول ونشيل حرف من الآخر */
+        var steps = Math.floor(d.y) - Math.floor(d.y - d.sp);
+        for (var s = 0; s < steps; s++) {
+          d.chars.pop();
+          d.chars.unshift(charAt());
+        }
+        for (var k = 0; k < TAIL; k++) {
+          var row = Math.floor(d.y) - k;
+          if (row < 0) { continue; }
+          var y = row * fs;
+          if (y > h) { continue; }
+          var a = k === 0 ? 1 : 0.85 * Math.pow(0.78, k - 1);
+          ctx.fillStyle = RAIN_COLOR;
+          ctx.globalAlpha = a;
+          ctx.fillText(d.chars[k], i * fs, y);
+        }
+        /* لما العمود يخلص، بيرجع يبدأ من فوق */
+        if ((d.y - TAIL) * fs > h) {
+          d.y = -Math.random() * 6 - 1;
+          d.sp = 1.5 + Math.random() * 1.1;
+        }
+      }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    stopTimer = setTimeout(stop, DURATION);
+  }
+</script>
+<script>
+  /* ===== نفس فكرة المطر بس موجات طاقة: كانفاس شفاف نص ثانية ===== */
+  function waveRain() {
+    if (rainRunning) { return; }
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+    if (!window.requestAnimationFrame) { return; }
+    rainRunning = true;
+
+    var COLOR = currentTheme.solid;
+    var DURATION = 470;
+    var FADE = 120;
+
+    var cv = document.createElement('canvas');
+    cv.className = 'rain';
+    cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;z-index:9999;' +
+      'pointer-events:none;background:transparent;opacity:1;' +
+      'transition:opacity ' + FADE + 'ms linear';
+    document.body.appendChild(cv);
+    var ctx = cv.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = 0, h = 0, t = 0, raf = 0, done = false, stopTimer = 0;
+
+    function size() {
+      w = window.innerWidth; h = window.innerHeight;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+    }
+    size();
+    window.addEventListener('resize', size);
+
+    function stop() {
+      if (done) { return; }
+      done = true;
+      if (raf) { cancelAnimationFrame(raf); }
+      if (stopTimer) { clearTimeout(stopTimer); }
+      window.removeEventListener('resize', size);
+      cv.style.opacity = '0';
+      setTimeout(function () {
+        if (cv.parentNode) { cv.parentNode.removeChild(cv); }
+        rainRunning = false;
+      }, FADE + 40);
+    }
+
+    function frame() {
+      if (done) { return; }
+      ctx.clearRect(0, 0, w, h);
+      t += 0.06;
+      for (var k = 0; k < 7; k++) {
+        var amp = h * (0.02 + k * 0.008);
+        var y0 = h * (0.18 + k * 0.1);
+        ctx.strokeStyle = COLOR;
+        ctx.globalAlpha = 0.75 - k * 0.07;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (var x = 0; x <= w; x += 10) {
+          var y = y0 + Math.sin((x / w) * 6.28 * 1.7 + t + k * 0.7) * amp;
+          if (x === 0) { ctx.moveTo(x, y); } else { ctx.lineTo(x, y); }
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    stopTimer = setTimeout(stop, DURATION);
+  }
+
+  /* ===== رمل: حبيبات بتنزل على الشاشة نص ثانية بدل الحروف ===== */
+  function sandRain() {
+    if (rainRunning) { return; }
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+    if (!window.requestAnimationFrame) { return; }
+    rainRunning = true;
+
+    var COLOR = currentTheme.fg;     /* لون الرمل جاي من ألوان التأثير */
+    var DURATION = 470;
+    var FADE = 120;
+
+    var cv = document.createElement('canvas');
+    cv.className = 'rain';
+    cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;z-index:9999;' +
+      'pointer-events:none;background:transparent;opacity:1;' +
+      'transition:opacity ' + FADE + 'ms linear';
+    document.body.appendChild(cv);
+    var ctx = cv.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = 0, h = 0, grains = [], raf = 0, done = false, stopTimer = 0;
+
+    function setupCanvas() {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = w < 480 ? 120 : 260;
+      grains = [];
+      for (var i = 0; i < n; i++) {
+        grains.push({
+          x: Math.random() * (w + 120),
+          y: Math.random() * h,
+          len: 6 + Math.random() * 16,
+          sp: 240 + Math.random() * 320,
+          a: 0.25 + Math.random() * 0.5
+        });
+      }
+    }
+    setupCanvas();
+    window.addEventListener('resize', setupCanvas);
+
+    function stop() {
+      if (done) { return; }
+      done = true;
+      if (raf) { cancelAnimationFrame(raf); }
+      if (stopTimer) { clearTimeout(stopTimer); }
+      window.removeEventListener('resize', setupCanvas);
+      cv.style.opacity = '0';
+      setTimeout(function () {
+        if (cv.parentNode) { cv.parentNode.removeChild(cv); }
+        rainRunning = false;
+      }, FADE + 40);
+    }
+
+    var lastT = 0;
+    function frame(ts) {
+      if (done) { return; }
+      if (!lastT) { lastT = ts; }
+      var dt = Math.min((ts - lastT) / 1000, 0.05);
+      lastT = ts;
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineWidth = 1.6;
+      for (var i = 0; i < grains.length; i++) {
+        var g = grains[i];
+        g.y += g.sp * dt;
+        g.x -= g.sp * dt * 0.3;
+        if (g.y > h + 20 || g.x < -20) {
+          g.y = -20;
+          g.x = Math.random() * (w + 120);
+        }
+        ctx.strokeStyle = 'rgba(' + COLOR + ',' + g.a.toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.moveTo(g.x, g.y - g.len);
+        ctx.lineTo(g.x - g.len * 0.3, g.y);
+        ctx.stroke();
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    stopTimer = setTimeout(stop, DURATION);
+  }
+
+  /* التأثير اللي بيشتغل مع كل نقلة بين الصفحات */
+  function effectTransition() {
+    if (!rainOn) { return; }   /* المطر مقفول: مفيش طبقة حبيبات */
+    if (currentEffect.kind === 'waves') { waveRain(); }
+    else if (currentEffect.kind === 'sand') { sandRain(); }
+    else { matrixRain(); }
+  }
+
+  /* ===== خلفية الهيرو: كانفاس من غير أي مكتبة =====
+     ألوانها ومشهدها بيتغيّروا مع التأثير: شبكة بمنظور (أكواد/إنجليزي/موجات)
+     أو كثبان رملية وشمس (العربي/الرمل). العنصر المتحرك فوقهم. */
+  function heroBackdrop() {
+    var cv = document.querySelector('.hero-canvas');
+    if (!cv || !cv.getContext) { return; }
+    var ctx = cv.getContext('2d');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = 1, h = 1, horizon = 1, cx = 1;
+    var drops = [], blocks = [], dunes = [];
+    var sky = null, bloom = null, hline = null, theme = currentTheme;
+    var scroll = 0, last = 0, acc = 0, raf = 0, running = false, onScreen = false;
+    var waveT = 0, boltT = 1.2, bolt = null, flash = 0;
+    var STEP = 1 / 30;   /* ٣٠ فريم في الثانية كفاية وبوّفر بطارية */
+
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+
+    function build() {
+      theme = currentTheme;
+      var r = cv.getBoundingClientRect();
+      w = Math.max(1, Math.round(r.width));
+      h = Math.max(1, Math.round(r.height));
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      horizon = Math.round(h * 0.62);
+      cx = w / 2;
+
+      sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, theme.sky[0]);
+      sky.addColorStop(0.55, theme.sky[1]);
+      sky.addColorStop(1, theme.sky[2]);
+
+      bloom = ctx.createLinearGradient(0, horizon - h * 0.26, 0, horizon + h * 0.1);
+      bloom.addColorStop(0, theme.bloom[0]);
+      bloom.addColorStop(0.72, theme.bloom[1]);
+      bloom.addColorStop(0.93, theme.bloom[2]);
+      bloom.addColorStop(1, theme.bloom[3]);
+
+      hline = ctx.createLinearGradient(0, 0, w, 0);
+      hline.addColorStop(0, theme.hline[0]);
+      hline.addColorStop(0.5, theme.hline[1]);
+      hline.addColorStop(1, theme.hline[2]);
+
+      /* القطرات/الحبيبات: أكثف وأوضح في النص */
+      var n = w < 480 ? 40 : 92;
+      drops = [];
+      for (var i = 0; i < n; i++) {
+        var x = (Math.random() + Math.random()) / 2 * w;
+        var edge = Math.min(1, Math.abs(x - cx) / (w / 2));
+        drops.push({
+          x: x, y: rnd(-h, h), len: rnd(h * 0.05, h * 0.16),
+          sp: rnd(16, 40) * (1 - edge * 0.45), a: 0.09 + (1 - edge) * 0.22
+        });
+      }
+
+      /* مستطيلات على الأرض */
+      var nb = w < 480 ? 3 : 5;
+      blocks = [];
+      for (var j = 0; j < nb; j++) {
+        blocks.push({
+          x: rnd(0.16, 0.84), z: rnd(0.18, 0.95),
+          s: rnd(0.018, 0.042), a: rnd(0.22, 0.55), d: rnd(0.006, 0.016)
+        });
+      }
+
+      /* الكثبان: تلات طبقات، كل واحدة موجة عريضة */
+      dunes = [];
+      for (var d2 = 0; d2 < 3; d2++) {
+        dunes.push({
+          y: horizon + (h - horizon) * (0.02 + d2 * 0.20),
+          amp: (h - horizon) * (0.05 + d2 * 0.06),
+          f: 1.0 + d2 * 0.8, ph: rnd(0, 6.28),
+          col: d2 === 0 ? 'rgba(255,214,160,.18)' :
+               (d2 === 1 ? 'rgba(226,168,110,.20)' : 'rgba(176,118,70,.24)')
+        });
+      }
+    }
+
+    /* حروف نازلة: حرف لكل قطرة، بلون التأثير */
+    function drawFalling(dt) {
+      var fs = currentEffect.size || 15;
+      var chars = currentEffect.chars || EFFECTS.codes.chars;
+      ctx.font = '700 ' + fs + 'px ui-monospace,Menlo,Consolas,monospace';
+      ctx.textBaseline = 'top';
+      ctx.lineWidth = 1;
+      for (var i = 0; i < drops.length; i++) {
+        var d = drops[i];
+        d.y += d.sp * dt;
+        if (d.y - d.len > h) {
+          d.y = -rnd(0, h * 0.4);
+          d.x = (Math.random() + Math.random()) / 2 * w;
+        }
+        ctx.fillStyle = 'rgba(' + theme.fg + ',' + d.a.toFixed(3) + ')';
+        ctx.fillText(chars.charAt(Math.floor(Math.random() * chars.length)), d.x, d.y);
+      }
+    }
+
+    /* رمل: حبيبات صغيرة مايلة، أسرع من الحروف */
+    function drawSand(dt) {
+      ctx.lineWidth = 1.9;
+      for (var i = 0; i < drops.length; i++) {
+        var d = drops[i];
+        d.y += d.sp * dt * 1.7;
+        d.x -= d.sp * dt * 0.25;
+        if (d.y - d.len > h || d.x < -10) {
+          d.y = -rnd(0, h * 0.5);
+          d.x = (Math.random() + Math.random()) / 2 * w + w * 0.15;
+        }
+        var a = Math.min(0.8, d.a + 0.28);
+        ctx.strokeStyle = 'rgba(' + theme.fg + ',' + a.toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y - d.len * 0.16);
+        ctx.lineTo(d.x - d.len * 0.06, d.y);
+        ctx.stroke();
+      }
+    }
+
+    /* موجات طاقة: خطوط بتتحرك زي الإشارة */
+    function drawWaves(dt) {
+      waveT += dt * 0.9;
+      ctx.lineWidth = 1.6;
+      ctx.shadowColor = theme.glow;
+      ctx.shadowBlur = 9;
+      for (var k = 0; k < 5; k++) {
+        var amp = h * (0.018 + k * 0.010);
+        var y0 = horizon - h * 0.16 + k * h * 0.07;
+        ctx.strokeStyle = 'rgba(' + theme.fg + ',' + (0.28 + k * 0.09).toFixed(3) + ')';
+        ctx.beginPath();
+        for (var x = 0; x <= w; x += 12) {
+          var y = y0 + Math.sin((x / w) * 6.28 * 1.5 + waveT + k * 0.8) * amp;
+          if (x === 0) { ctx.moveTo(x, y); } else { ctx.lineTo(x, y); }
+        }
+        ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+    }
+
+    /* برق: كل شوية ضربة بتنزل من فوق وتضوي الشاشة لحظة (للموجات بس) */
+    function drawBolt(dt) {
+      boltT -= dt;
+      if (boltT <= 0) {
+        boltT = rnd(1.6, 3.2);
+        flash = 1;
+        var x = rnd(w * 0.15, w * 0.85), y = 0, pts = [[x, y]];
+        while (y < horizon - 4) {
+          y += rnd(h * 0.05, h * 0.13);
+          x += rnd(-w * 0.045, w * 0.045);
+          pts.push([x, Math.min(y, horizon - 2)]);
+        }
+        bolt = { pts: pts, life: 0.30 };
+      }
+      if (flash > 0) {
+        ctx.fillStyle = 'rgba(255,250,225,' + (flash * 0.14).toFixed(3) + ')';
+        ctx.fillRect(0, 0, w, h);
+        flash -= dt * 3.0;
+        if (flash < 0) { flash = 0; }
+      }
+      if (bolt) {
+        ctx.lineWidth = 3;
+        ctx.shadowColor = 'rgba(255,240,150,.95)';
+        ctx.shadowBlur = 18;
+        ctx.strokeStyle = 'rgba(255,246,190,' + Math.max(0, bolt.life / 0.30).toFixed(3) + ')';
+        ctx.beginPath();
+        for (var i = 0; i < bolt.pts.length; i++) {
+          if (i === 0) { ctx.moveTo(bolt.pts[i][0], bolt.pts[i][1]); }
+          else { ctx.lineTo(bolt.pts[i][0], bolt.pts[i][1]); }
+        }
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        bolt.life -= dt;
+        if (bolt.life <= 0) { bolt = null; }
+      }
+    }
+
+    /* أرضية الشبكة: خطوط بتتجمع عند الأفق + خطوط بمنظور بتتحرك */
+    function drawGrid() {
+      ctx.lineWidth = 1;
+      for (var k = -7; k <= 7; k++) {
+        ctx.strokeStyle = 'rgba(' + theme.grid + ',' + (0.05 + 0.10 * (1 - Math.abs(k) / 8)).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.moveTo(cx, horizon);
+        ctx.lineTo(cx + k * (w / 8), h);
+        ctx.stroke();
+      }
+      var N = 13;
+      for (var m = 0; m <= N; m++) {
+        var t = (m + scroll) / N;
+        if (t <= 0.002 || t > 1) { continue; }
+        var y = horizon + (h - horizon) * Math.pow(t, 2.3);
+        ctx.strokeStyle = 'rgba(' + theme.line + ',' + (0.04 + t * 0.20).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+    }
+
+    /* مستطيلات متوهجة بتدب على الأرض */
+    function drawBlocks(dt) {
+      for (var b = 0; b < blocks.length; b++) {
+        var r = blocks[b];
+        var fy = horizon + (h - horizon) * Math.pow(r.z, 2.1);
+        var fx = cx + (r.x - 0.5) * w * (0.45 + r.z * 0.9);
+        var sz = Math.max(4, w * r.s * (0.35 + r.z));
+        ctx.shadowColor = theme.glow;
+        ctx.shadowBlur = 10 * (0.4 + r.z);
+        ctx.fillStyle = 'rgba(' + theme.block + ',' + (r.a * (0.45 + r.z * 0.75)).toFixed(3) + ')';
+        ctx.fillRect(fx - sz / 2, fy - sz * 0.34, sz, sz * 0.68);
+        ctx.shadowBlur = 0;
+        r.z += r.d * dt;
+        if (r.z > 1.02) { r.z = 0.14; r.x = rnd(0.16, 0.84); }
+      }
+    }
+
+    /* صحرا: شمس غاربة + كثبان */
+    function drawDunes() {
+      var sunY = horizon - h * 0.05;
+      var sun = ctx.createRadialGradient(cx, sunY, 2, cx, sunY, h * 0.30);
+      sun.addColorStop(0, 'rgba(255,236,190,.55)');
+      sun.addColorStop(0.35, 'rgba(255,205,140,.20)');
+      sun.addColorStop(1, 'rgba(255,190,110,0)');
+      ctx.fillStyle = sun;
+      ctx.beginPath();
+      ctx.arc(cx, sunY, h * 0.30, 0, 6.2832);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,240,205,.55)';
+      ctx.beginPath();
+      ctx.arc(cx, sunY, h * 0.035, 0, 6.2832);
+      ctx.fill();
+
+      for (var i = 0; i < dunes.length; i++) {
+        var d = dunes[i];
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        for (var x = 0; x <= w; x += 14) {
+          var y = d.y + Math.sin((x / w) * 6.2832 * d.f + d.ph + scroll * 0.5) * d.amp;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fillStyle = d.col;
+        ctx.fill();
+      }
+    }
+
+    function draw(dt) {
+      theme = currentTheme;
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      if (theme.scene === 'dunes') {
+        /* صحرا: السما والتوهج، وبعدين الكثبان، وبعدها الحبيبات فوقهم */
+        ctx.fillStyle = bloom;
+        ctx.fillRect(0, horizon - h * 0.26, w, h * 0.36);
+        drawDunes();
+        if (rainOn) {
+          if (currentEffect.kind === 'sand') { drawSand(dt); } else { drawFalling(dt); }
+        }
+      } else {
+        if (rainOn) {
+          if (currentEffect.kind === 'waves') {
+            drawWaves(dt);
+            if (currentEffect.theme === 'electric') { drawBolt(dt); }
+          } else {
+            drawFalling(dt);
+          }
+        }
+        ctx.fillStyle = bloom;
+        ctx.fillRect(0, horizon - h * 0.26, w, h * 0.36);
+        ctx.fillStyle = hline;
+        ctx.fillRect(0, horizon - 0.75, w, 1.5);
+        drawGrid();
+        drawBlocks(dt);
+      }
+
+      scroll += dt * 0.2;
+      if (scroll >= 1) { scroll -= 1; }
+    }
+
+    function frame(ts) {
+      raf = 0;
+      if (!last) { last = ts; }
+      acc += (ts - last) / 1000;
+      last = ts;
+      if (acc >= STEP) { draw(Math.min(acc, 0.08)); acc = 0; }
+      if (running) { raf = requestAnimationFrame(frame); }
+    }
+
+    function start() {
+      if (running || reduce) { return; }
+      running = true;
+      last = 0;
+      acc = 0;
+      raf = requestAnimationFrame(frame);
+    }
+
+    function stop() {
+      running = false;
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    }
+
+    function maybeBuild() {
+      var r = cv.getBoundingClientRect();
+      if (Math.round(r.width) !== w || Math.round(r.height) !== h) { build(); }
+    }
+
+    build();
+
+    /* لما التأثير يتغيّر من القايمة، بنعيد بناء الألوان والمشهد */
+    window.heroRebuild = function () {
+      build();
+      if (reduce) { draw(0.016); } else if (onScreen) { start(); }
+    };
+
+    if (reduce) {
+      draw(0.016);   /* فريم واحد ثابت وخلاص */
+    } else {
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (en) {
+          onScreen = en[0].isIntersecting;
+          if (onScreen && !document.hidden) { maybeBuild(); start(); } else { stop(); }
+        }, { threshold: 0 }).observe(cv);
+      } else {
+        onScreen = true;
+        start();
+      }
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { stop(); } else if (onScreen) { maybeBuild(); start(); }
+      });
+    }
+
+    var rt = 0;
+    window.addEventListener('resize', function () {
+      clearTimeout(rt);
+      rt = setTimeout(function () {
+        build();
+        if (reduce) { draw(0.016); }
+      }, 200);
+    });
+  }
+  heroBackdrop();
+</script>
+<!-- ⬇️ سطر مكتبة AOS (محتاج إنترنت) -->
+<script>
+  /* الحركة: مفيش مكتبة خارجية — المحتوى ظاهر دايماً. */
+
+  /* التنقل بين الصفحات جوه نفس الملف: كل صفحة ليها #/page-N */
+  (function () {
+    var pages = [].slice.call(document.querySelectorAll('.page'));
+    var links = [].slice.call(document.querySelectorAll('nav.nav a'));
+    var titles = {
+      home: 'قانون مور وطاقة الخوادم — الصفحة الرئيسية',
+      'page-1': 'صفحة ١ — تاريخ المعالجات والطاقة',
+      'page-2': 'صفحة ٢ — الحدود الفيزيائية',
+      'page-3': 'صفحة ٣ — الطلب على الخدمات الرقمية',
+      'page-4': 'صفحة ٤ — خادم ٢٠١٠ وخادم اليوم',
+      'page-5': 'صفحة ٥ — المعالجات المتخصصة'
+    };
+
+    function idFromHash() {
+      var h = (location.hash || '').replace(/^#\/?/, '');
+      return /^page-[1-5]$/.test(h) ? h : 'home';
+    }
+
+    function show(id, scrollTop) {
+      pages.forEach(function (p) { p.classList.toggle('on', p.id === id); });
+      links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-go') === id); });
+      document.title = titles[id] || titles.home;
+      var top = document.querySelector('.top');
+      if (top) { top.classList.toggle('on-home', id === 'home'); }
+      if (scrollTop) { window.scrollTo(0, 0); }
+    }
+
+    /* المطر بيشتغل مع كل تنقّل بين الصفحات جوه الملف */
+    function sync() {
+      effectTransition();
+      show(idFromHash(), true);
+    }
+
+    window.addEventListener('hashchange', sync);
+    show(idFromHash(), false);
+  })();
+</script>
+<!-- زرار الطباعة: بيفتح نافذة الطباعة، ومنها تختار "Save as PDF" أو تطبع على ورق.
+     الزرار ده بيفضل موجود في نسخة "حفظ نسخة"، وبيختفي لوحده وقت الطباعة -->
+<script>
+  /* ===== زرار الطباعة: المشروع كله في PDF واحد =====
+     بيحوّل الملف لوضع "طباعة الكل" (html.print-all) قبل ما يفتح نافذة الطباعة،
+     وبيرجّعه تاني بعد ما النافذة تقفل. الوضع ده بيأثر على الطباعة بس،
+     فالصفحة على الشاشة بتفضل زي ما هي. */
+  function printAll() {
+    var root = document.documentElement;
+    var done = false;
+
+    function restore() {
+      if (done) { return; }
+      done = true;
+      root.classList.remove('print-all');
+      window.removeEventListener('afterprint', restore);
+    }
+
+    root.classList.add('print-all');
+    window.addEventListener('afterprint', restore);
+
+    setTimeout(function () {
+      window.print();
+      setTimeout(restore, 1200);   /* احتياطي لو afterprint مش اشتغل */
+    }, 60);
+  }
+</script>
+<div id="print-bar"><button type="button" onclick="printAll()"
+  title="هيطبع المشروع كله — الرئيسية و1..5 — في PDF واحد، اختار Save as PDF من نافذة الطباعة">طباعة / PDF</button></div>
+
+<script id="project-script">
+/* ============================================================
+   أدوات المشروع التفاعلية — JavaScript عادي بدون أي مكتبات.
+   كل أداة مستقلة: لو عنصرها مش موجود في الصفحة، بتخرج بهدوء.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function ar(s) { return String(s).replace(/[0-9]/g, function (d) { return AR.charAt(+d); }); }
+  function group(s) { return s.replace(/\B(?=(\d{3})+(?!\d))/g, '٬'); }
+  function fmt(n, dec) {
+    if (n == null || !isFinite(n)) { return '—'; }
+    var s = (dec ? n.toFixed(dec) : String(Math.round(n))).split('.');
+    return ar(group(s[0]) + (s.length > 1 ? '٫' + s[1] : ''));
+  }
+  function short(n) {
+    if (!isFinite(n)) { return '—'; }
+    if (n >= 1e12) { return fmt(n / 1e12, n >= 1e13 ? 0 : 1) + ' تريليون'; }
+    if (n >= 1e9) { return fmt(n / 1e9, n >= 1e10 ? 0 : 1) + ' مليار'; }
+    if (n >= 1e6) { return fmt(n / 1e6, n >= 1e7 ? 0 : 1) + ' مليون'; }
+    if (n >= 1e3) { return fmt(n, 0); }
+    return fmt(n, n < 10 ? 2 : 0);
+  }
+  /* رقم صغير جدًا: ٣٫٦×١٠⁻⁹ */
+  function sci(n) {
+    if (!isFinite(n) || n <= 0) { return '—'; }
+    if (n >= 0.001) { return fmt(n, n >= 1 ? 0 : 4); }
+    var e = Math.floor(Math.log(n) / Math.LN10);
+    var m = n / Math.pow(10, e);
+    return fmt(m, 1) + '×١٠<sup>' + ar(String(e).replace('-', '⁻')) + '</sup>';
+  }
+  function q(id) { return document.getElementById(id); }
+  function on(el, ev, fn) { if (el) { el.addEventListener(ev, fn, false); } }
+
+  /* =========================================================
+     ١) المخطّط الزمني + منحنى قانون مور
+     ========================================================= */
+  (function timeline() {
+    var box = q('tl-btns');
+    if (!box) { return; }
+
+    var DEC = [
+      { k: '1940s', n: 'الأربعينات', m: 'ENIAC', p: 'أنابيب مفرغة — بدون دوائر متكاملة', t: '١٧٬٤٦٨ أنبوبًا', e: 'حوالي ٩٬٠٠٠ جول', note: 'حاسوب كامل بيسحب ١٥٠ كيلوواط، وبيضيف عددين عشريين في ١/٥٠٠٠ من الثانية. الطاقة لكل عملية محسوبة من بيانات Koomey (~٤٠٠ عملية لكل كيلوواط-ساعة).' },
+      { k: '1950s', n: 'الخمسينات', m: 'UNIVAC III / IBM 7090', p: 'ترانزستورات منفصلة', t: 'آلاف الترانزستورات', e: 'حوالي ٩ جول', note: 'الترانزستور (١٩٤٧) دخل الحواسيب التجارية. Koomey: حوالي ٤٠٠ ألف عملية لكل كيلوواط-ساعة سنة ١٩٥٩.' },
+      { k: '1960s', n: 'الستينات', m: 'IBM System/360', p: 'دوائر متكاملة (عشرات الترانزستورات للشريحة)', t: 'آلاف لكل معالج', e: 'حوالي ٠٫٧ جول', note: 'الدائرة المتكاملة جمعت مكوّنات على شريحة واحدة. Koomey: حوالي ٥ ملايين عملية لكل كيلوواط-ساعة سنة ١٩٦٤.' },
+      { k: '1970s', n: 'السبعينات', m: 'Intel 4004 / PDP-11', p: '١٠ ميكرومتر', t: '٢٬٣٠٠', e: 'حوالي ٦×١٠⁻³ جول', note: 'أول معالج دقيق تجاري: ٢٬٣٠٠ ترانزستور بتردد ٧٤٠ كيلوهرتز. Koomey: PDP-11/20 حوالي ٦٠٠ مليون عملية لكل كيلوواط-ساعة سنة ١٩٧٠.' },
+      { k: '1980s', n: 'الثمانينات', m: 'Intel 80386', p: '١٫٥ ميكرومتر', t: '٢٧٥٬٠٠٠', e: 'حوالي ٦×١٠⁻⁵ جول', note: 'المعالج ٣٢ بت دخل الحواسيب الشخصية. Koomey: Compaq 386/20e حوالي ٦٠ مليار عملية لكل كيلوواط-ساعة سنة ١٩٨٥.' },
+      { k: '1990s', n: 'التسعينات', m: 'Intel Pentium', p: '٠٫٨ ميكرومتر', t: '٣٬١٠٠٬٠٠٠', e: 'حوالي ٣٫٦×١٠⁻⁶ جول', note: 'عصر الحواسيب الشخصية والإنترنت. Koomey: 486/33 حوالي تريليون عملية لكل كيلوواط-ساعة سنة ١٩٩٠.' },
+      { k: '2000s', n: 'الألفينات', m: 'Pentium 4 / Core 2 Duo', p: '١٨٠ ← ٦٥ نانومتر', t: '٤٢ مليون ← ٢٩١ مليون', e: 'حوالي ٣٫٦×١٠⁻⁹ جول', note: 'سباق الترددات توقف حوالي ٢٠٠٤، والاتجاه بقى للنواة المتعددة. Koomey: لابتوب ٢٠٠٩ حوالي ١٠ أس ١٥ عملية لكل كيلوواط-ساعة.' },
+      { k: '2010s', n: 'العشرية الماضية', m: 'Xeon X5670', p: '٣٢ نانومتر', t: '١٫١٧ مليار', e: '٢٫٨×١٠⁻⁴ جول*', note: 'مقياس مختلف: SPECpower ٢٠١٠ — ٢٤٩ واط مقابل ٩٠٢٬٤٦٥ عملية في الثانية. الرقم ده مش بنفس طريقة Koomey.' },
+      { k: '2020s', n: 'السنين الأخيرة', m: 'Apple M1 / EPYC 9754', p: '٥ نانومتر', t: '١٦ مليار', e: '٣٫٠×١٠⁻⁵ جول*', note: 'مقياس مختلف: SPECpower ٢٠٢٣ — ٦٣٢ واط مقابل ٢١٫٣ مليون عملية في الثانية لثلاث عقد. (*) يعني مقياس مختلف، مينفعش يتقارن مباشرة بأرقام Koomey.' }
+    ];
+
+    var cur = 0;
+    function paintDec(i) {
+      cur = i;
+      var d = DEC[i];
+      q('tl-m').textContent = d.m;
+      q('tl-p').textContent = d.p;
+      q('tl-t').textContent = d.t;
+      q('tl-e').innerHTML = d.e;
+      q('tl-note').textContent = d.note;
+      var btns = box.querySelectorAll('button');
+      for (var j = 0; j < btns.length; j++) {
+        btns[j].setAttribute('aria-pressed', j === i ? 'true' : 'false');
+        if (j === i) { btns[j].className = 'chipbtn on'; } else { btns[j].className = 'chipbtn'; }
+      }
+    }
+    for (var i = 0; i < DEC.length; i++) {
+      (function (idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chipbtn';
+        b.textContent = DEC[idx].n;
+        b.setAttribute('aria-pressed', 'false');
+        on(b, 'click', function () { paintDec(idx); });
+        box.appendChild(b);
+      })(i);
+    }
+    paintDec(0);
+
+    /* ---- الرسم البياني: الترانزستورات والطاقة ---- */
+    var TR = [[1971, 2300], [1978, 29000], [1985, 275000], [1993, 3100000], [2000, 42000000], [2006, 291000000], [2011, 2600000000], [2020, 16000000000], [2022, 80000000000], [2024, 208000000000]];
+    var EN = [[1971, 0.006], [1981, 0.00036], [1985, 0.00006], [1990, 0.0000036], [2000, 0.000000036], [2009, 0.0000000036]];
+
+    function logInterp(pts, x) {
+      if (x <= pts[0][0]) { return pts[0][1]; }
+      var last = pts[pts.length - 1];
+      if (x >= last[0]) { return last[1]; }
+      for (var i = 1; i < pts.length; i++) {
+        if (x <= pts[i][0]) {
+          var a = pts[i - 1], b = pts[i];
+          var t = (x - a[0]) / (b[0] - a[0]);
+          return Math.pow(10, Math.log(a[1]) / Math.LN10 + t * (Math.log(b[1]) / Math.LN10 - Math.log(a[1]) / Math.LN10));
+        }
+      }
+      return last[1];
+    }
+
+    var SVGNS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs) {
+      var n = document.createElementNS(SVGNS, tag);
+      for (var k in attrs) { if (attrs.hasOwnProperty(k)) { n.setAttribute(k, attrs[k]); } }
+      return n;
+    }
+
+    function draw(host, pts, x0, x1, color, dotClass) {
+      if (!host) { return; }
+      while (host.firstChild) { host.removeChild(host.firstChild); }
+      var W = 220, H = 88, L = 30, R = 6, T = 8, B = 16;
+      var vals = [];
+      for (var i = 0; i < pts.length; i++) { vals.push(Math.log(pts[i][1]) / Math.LN10); }
+      var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+      if (hi - lo < 1) { hi = lo + 1; }
+      function px(x) { return L + (x - x0) / (x1 - x0) * (W - L - R); }
+      function py(v) { return T + (hi - Math.log(v) / Math.LN10) / (hi - lo) * (H - T - B); }
+
+      host.appendChild(el('line', { x1: L, y1: H - B, x2: W - R, y2: H - B, 'class': 'axis' }));
+      host.appendChild(el('line', { x1: L, y1: T, x2: L, y2: H - B, 'class': 'axis' }));
+
+      var d = '';
+      for (var j = 0; j < pts.length; j++) {
+        d += (j ? ' L' : 'M') + px(pts[j][0]).toFixed(1) + ' ' + py(pts[j][1]).toFixed(1);
+      }
+      host.appendChild(el('path', { d: d, 'class': 'series ' + (dotClass === 'up' ? 'series-up' : 'series-down') }));
+
+      var t1 = el('text', { x: L, y: H - 4, 'class': 'xtick', 'text-anchor': 'start' });
+      t1.textContent = ar(String(x0));
+      host.appendChild(t1);
+      var t2 = el('text', { x: W - R, y: H - 4, 'class': 'xtick', 'text-anchor': 'end' });
+      t2.textContent = ar(String(x1));
+      host.appendChild(t2);
+
+      var dot = el('circle', { cx: px(x0), cy: py(pts[0][1]), r: 3.4, 'class': 'dot-' + dotClass });
+      host.appendChild(dot);
+      var cur = el('line', { x1: px(x0), y1: T, x2: px(x0), y2: H - B, 'class': 'cursor-line' });
+      host.appendChild(cur);
+      host._px = px; host._py = py; host._dot = dot; host._cursor = cur;
+      return { px: px, py: py, dot: dot, cursor: cur };
+    }
+
+    var chTr = q('ch-tr'), chEn = q('ch-en');
+    var sTr = draw(chTr, TR, 1971, 2026, 'up', 'up');
+    var sEn = draw(chEn, EN, 1971, 2009, 'down', 'down');
+
+    var yr = q('yr');
+    function paintYear() {
+      var y = +yr.value;
+      q('yr-out').textContent = ar(String(y));
+      var tv = logInterp(TR, y);
+      q('tr-out').textContent = short(tv) + ' ترانزستور';
+      if (sTr) {
+        var x = Math.min(y, 2026);
+        sTr.dot.setAttribute('cx', sTr.px(x)); sTr.dot.setAttribute('cy', sTr.py(tv));
+        sTr.cursor.setAttribute('x1', sTr.px(x)); sTr.cursor.setAttribute('x2', sTr.px(x));
+      }
+      var yEn = Math.min(y, 2009);
+      var ev = logInterp(EN, yEn);
+      if (y > 2009) {
+        q('en-out').innerHTML = sci(ev) + ' <small>(آخر قياس ٢٠٠٩)</small>';
+      } else {
+        q('en-out').innerHTML = sci(ev) + ' جول';
+      }
+      if (sEn) {
+        sEn.dot.setAttribute('cx', sEn.px(yEn)); sEn.dot.setAttribute('cy', sEn.py(ev));
+        sEn.cursor.setAttribute('x1', sEn.px(yEn)); sEn.cursor.setAttribute('x2', sEn.px(yEn));
+      }
+    }
+    on(yr, 'input', paintYear);
+    on(yr, 'change', paintYear);
+    paintYear();
+  })();
+
+  /* =========================================================
+     ٢) محاكاة التسريب والحرارة
+     ========================================================= */
+  (function heat() {
+    var clk = q('clk'), node = q('node');
+    if (!clk || !node) { return; }
+    var mode = 'both';
+    var box = q('ix-heat');
+    var btns = box ? box.querySelectorAll('[data-mode]') : [];
+    for (var i = 0; i < btns.length; i++) {
+      (function (b) {
+        on(b, 'click', function () {
+          mode = b.getAttribute('data-mode');
+          for (var j = 0; j < btns.length; j++) {
+            btns[j].setAttribute('aria-pressed', btns[j] === b ? 'true' : 'false');
+            btns[j].className = (btns[j] === b) ? 'chipbtn on' : 'chipbtn';
+          }
+          paint();
+        });
+      })(btns[i]);
+    }
+
+    function V(n) { return 0.55 + 0.75 * Math.pow(n / 90, 0.45); }
+    function pDyn(n, f) { var v = V(n); return 24 * v * v * f; }
+
+    function calc() {
+      var f = (+clk.value) / 1000;      /* جيجاهرتز */
+      var n = +node.value;              /* نانومتر */
+      var pd = (mode === 'leak') ? 0 : pDyn(n, f);
+      var l0 = (mode === 'dyn') ? 0 : 1.8 * Math.pow(90 / n, 0.55);
+      var T = 25, k;
+      for (k = 0; k < 60; k++) {
+        var pl = l0 * Math.exp((T - 25) / 45);
+        var next = 25 + 0.55 * (pd + pl);
+        T = T * 0.45 + next * 0.55;
+      }
+      var leak = l0 * Math.exp((T - 25) / 45);
+      return { f: f, n: n, pd: pd, leak: leak, total: pd + leak, T: T };
+    }
+
+    function paint() {
+      var r = calc();
+      q('clk-out').textContent = fmt(r.f, r.f < 1 ? 1 : 1) + ' GHz';
+      q('node-out').textContent = ar(String(r.n)) + ' nm';
+
+      q('m-pw').textContent = fmt(r.total, 1) + ' W';
+      q('m-tp').textContent = fmt(r.T, 0) + ' °C';
+      var share = r.total > 0 ? (r.leak / r.total * 100) : 0;
+      q('m-lk').textContent = fmt(share, 0) + '٪';
+      var dens = r.total / 1.5;
+      q('m-pd').textContent = fmt(dens, 0) + ' W/cm²';
+
+      function w(id, v) { var e = q(id); if (e) { e.style.width = Math.max(1, Math.min(100, v)) + '%'; } }
+      w('f-pw', r.total / 2.5);
+      w('f-tp', (r.T - 25) / 1.0);
+      w('f-lk', share / 0.6);
+      w('f-pd', dens / 1.2);
+
+      var fT = q('f-tp');
+      if (fT) { fT.style.background = r.T > 90 ? '#c9557e' : (r.T > 70 ? '#d98b3a' : 'var(--teal)'); }
+      var fL = q('f-lk');
+      if (fL) { fL.style.background = share > 35 ? '#c9557e' : 'var(--teal)'; }
+
+      var die = q('die');
+      if (die) {
+        var stops = [[40, [200, 235, 240]], [60, [120, 210, 190]], [75, [217, 139, 58]], [95, [201, 85, 126]], [110, [150, 30, 40]]];
+        var t = Math.max(40, Math.min(110, r.T)), c = stops[stops.length - 1][1];
+        for (var si = 1; si < stops.length; si++) {
+          if (t <= stops[si][0]) {
+            var a = stops[si - 1], b = stops[si];
+            var f = (t - a[0]) / (b[0] - a[0]);
+            c = [0, 1, 2].map(function (ix) { return Math.round(a[1][ix] + (b[1][ix] - a[1][ix]) * f); });
+            break;
+          }
+        }
+        die.style.background = 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+        die.style.borderColor = r.T > 90 ? '#c9557e' : '#cfdde3';
+        die.style.boxShadow = '0 0 ' + Math.max(0, (r.T - 40) * 1.1).toFixed(0) + 'px rgba(220,90,50,.40)';
+      }
+
+      var warn = q('heat-warn'), msgs = [];
+      if (mode !== 'dyn' && share > 35) {
+        msgs.push('التسريب بقى ' + fmt(share, 0) + '٪ من القدرة: التصغير خفّض الجهد، لكن الترانزستور مش بيقفل كويس، فبيسحب كهرباء وهو مش شغال.');
+      }
+      if (r.T > 95) {
+        msgs.push('الحرارة ' + fmt(r.T, 0) + ' °C: فوق الحد العملي لمعظم المعالجات، ولازم التردد ينزل أو التبريد يتغيّر.');
+      }
+      if (mode === 'dyn' && r.T > 95) {
+        msgs.push('ده تأثير التردد لوحده: القدرة الديناميكية بتزيد خطيًا مع التردد، والحرارة بتتبعها.');
+      }
+      if (!msgs.length) {
+        msgs.push('الوضع متوازن: القدرة والحرارة في نطاق معقول عند الاختيارات دي.');
+      }
+      if (warn) { warn.textContent = msgs.join(' '); warn.hidden = false; }
+    }
+    on(clk, 'input', paint); on(clk, 'change', paint);
+    on(node, 'input', paint); on(node, 'change', paint);
+    paint();
+  })();
+
+  /* =========================================================
+     ٣) الاستطلاع
+     ========================================================= */
+  (function poll() {
+    var host = q('poll');
+    if (!host) { return; }
+    var Q = [
+      { t: 'كام ساعة في اليوم بتستخدم فيها خدمات سحابية أو أدوات ذكاء اصطناعي؟', o: ['أقل من ساعة', 'من ساعة لـ٣ ساعات', 'أكتر من ٣ ساعات'], b: [18, 15, 7] },
+      { t: 'هل تعرف إن مراكز البيانات بتستهلك حوالي ١٫٥٪ من كهرباء العالم؟', o: ['أعرف الرقم', 'سمعت عنه', 'أول مرة أعرفه'], b: [8, 14, 18] },
+      { t: 'في رأيك، هل تحسّن كفاءة المعالجات معناه إن الاستهلاك الكلي بيقل؟', o: ['أيوه', 'لأ', 'مش متأكد'], b: [16, 14, 10] },
+      { t: 'هل تقبل تدفع أكثر لخدمة رقمية بتستخدم طاقة أنظف؟', o: ['أيوه', 'لأ', 'حسب الفرق في السعر'], b: [14, 10, 16] }
+    ];
+    var votes = [];
+
+    function render() {
+      while (host.firstChild) { host.removeChild(host.firstChild); }
+      for (var i = 0; i < Q.length; i++) {
+        (function (qi) {
+          var item = Q[qi];
+          var wrap = document.createElement('div');
+          wrap.className = 'pq';
+          var qt = document.createElement('p');
+          qt.className = 'qt';
+          qt.textContent = (qi + 1) + '. ' + item.t;
+          wrap.appendChild(qt);
+
+          var opts = document.createElement('div');
+          opts.className = 'popts';
+          var bars = document.createElement('div');
+          bars.className = 'pbar';
+
+          for (var j = 0; j < item.o.length; j++) {
+            (function (oi) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'chipbtn';
+              b.textContent = item.o[oi];
+              b.setAttribute('aria-pressed', votes[qi] === oi ? 'true' : 'false');
+              on(b, 'click', function () { votes[qi] = oi; render(); });
+              opts.appendChild(b);
+
+              var base = item.b[oi];
+              var total = 40 + (votes[qi] == null ? 0 : 1);
+              var val = base + (votes[qi] === oi ? 1 : 0);
+              var pct = Math.round(val / total * 100);
+
+              var line = document.createElement('div');
+              line.className = 'pline' + (votes[qi] === oi ? ' mine' : '');
+              var lab = document.createElement('span');
+              lab.textContent = item.o[oi] + (votes[qi] === oi ? ' (إجابتك)' : '');
+              var num = document.createElement('span');
+              num.textContent = fmt(pct, 0) + '٪';
+              num.style.textAlign = 'left';
+              var tr = document.createElement('span');
+              tr.className = 'pt';
+              var fl = document.createElement('span');
+              fl.className = 'pf';
+              fl.style.width = pct + '%';
+              tr.appendChild(fl);
+              line.appendChild(lab); line.appendChild(num); line.appendChild(tr);
+              bars.appendChild(line);
+            })(j);
+          }
+          wrap.appendChild(opts);
+          wrap.appendChild(bars);
+          host.appendChild(wrap);
+        })(i);
+      }
+    }
+    render();
+  })();
+
+  /* =========================================================
+     ٤) مقارنة الخادمين
+     ========================================================= */
+  (function compare() {
+    var box = q('ix-cmp');
+    if (!box) { return; }
+    var SYS = {
+      old: { cores: 12, mem: 16, perf: 902465, power: 249, eff: 3630, idle: 68, name: 'HP ProLiant DL380 G6 (٢٠١٠)' },
+      new: { cores: 64, mem: 96, perf: 7103854, power: 211, eff: 33703, idle: 46, name: 'Dell PowerEdge C6615 — لكل عقدة (٢٠٢٣)' }
+    };
+    var btns = box.querySelectorAll('[data-pick]');
+    var pick = 'new';
+
+    function paint() {
+      var keys = ['perf', 'mem', 'cores', 'power'];
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var max = Math.max(SYS.old[k], SYS.new[k]);
+        var fills = box.querySelectorAll('[data-k="' + k + '"]');
+        for (var j = 0; j < fills.length; j++) {
+          var sys = fills[j].getAttribute('data-sys');
+          var v = SYS[sys][k];
+          fills[j].style.width = Math.max(4, v / max * 100) + '%';
+          fills[j].style.opacity = (sys === pick) ? '1' : '.42';
+          fills[j].innerHTML = '';
+          var cv = box.querySelector('[data-v="' + k + '"][data-sys="' + sys + '"]');
+          if (cv) { cv.textContent = (k === 'perf' ? short(v) + ' ops/s' : k === 'mem' ? fmt(v, 0) + ' GB' : k === 'cores' ? fmt(v, 0) + ' نواة' : fmt(v, 0) + ' W'); }
+        }
+      }
+      q('r-perf').textContent = '×' + fmt(SYS.new.perf / SYS.old.perf, 1);
+      q('r-mem').textContent = '×' + fmt(SYS.new.mem / SYS.old.mem, 0);
+      q('r-eff').textContent = '×' + fmt(SYS.new.eff / SYS.old.eff, 1);
+      var s = SYS[pick];
+      q('cmp-note').textContent = s.name + ': ' + fmt(s.perf, 0) + ' عملية/ثانية عند ' + fmt(s.power, 0) + ' واط، ' + fmt(s.eff, 0) + ' عملية لكل واط عند الحمل الكامل، و' + fmt(s.idle, 0) + ' واط في الخمول. نسبة الأداء والكفاءة محسوبة من نتيجة SPECpower_ssj2008 لكل نظام.';
+    }
+    for (var i = 0; i < btns.length; i++) {
+      (function (b) {
+        on(b, 'click', function () {
+          pick = b.getAttribute('data-pick');
+          for (var j = 0; j < btns.length; j++) {
+            btns[j].setAttribute('aria-pressed', btns[j] === b ? 'true' : 'false');
+            btns[j].className = (btns[j] === b) ? 'chipbtn on' : 'chipbtn';
+          }
+          paint();
+        });
+      })(btns[i]);
+    }
+    paint();
+  })();
+
+  /* =========================================================
+     ٥) مُقارن المعالجات المتخصصة
+     ========================================================= */
+  (function accel() {
+    var box = q('ix-accel');
+    if (!box) { return; }
+    var DEV = {
+      cpu: { name: 'CPU — EPYC 9754', tf: 9.2, w: 360, prec: 'FP32', note: 'تقدير محسوب: ١٢٨ نواة × ٣٢ عملية لكل دورة × ٢٫٢٥ جيجاهرتز.' },
+      gpu: { name: 'GPU — NVIDIA H100 SXM', tf: 989, w: 700, prec: 'FP16 كثيفة', note: '٩٨٩ تيرافلوبس في FP16 كثيفة، وتتضاعف لـ١٬٩٧٩ مع التباعد. حد الطاقة ٧٠٠ واط.' },
+      tpu: { name: 'TPU v4', tf: 275, w: 200, prec: 'bf16', note: '٢٧٥ تيرافلوبس bf16، ومتوسط الطاقة المقاسة حوالي ٢٠٠ واط للشريحة.' }
+    };
+    var btns = box.querySelectorAll('[data-dev]');
+    var job = q('job');
+    var pick = 'gpu';
+
+    function paint() {
+      var exp = +job.value;
+      var flops = Math.pow(10, exp);
+      q('job-out').innerHTML = '١٠<sup>' + ar(String(exp)) + '</sup> عملية';
+
+      var keys = ['cpu', 'gpu', 'tpu'];
+      var COL = { cpu: '126,143,153', gpu: '15,95,115', tpu: '122,79,160' };
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i], d = DEV[k];
+        var sel = (k === pick);
+        var col = 'rgba(' + COL[k] + ',' + (sel ? '1' : '.35') + ')';
+        var pw = Math.max(6, d.w / 700 * 100);
+        var fw = Math.max(5, Math.log(d.tf + 1) / Math.log(1000) * 100);
+        var pt = box.querySelector('.atrack[data-k="power"][data-dev="' + k + '"]');
+        var ft = box.querySelector('.atrack[data-k="perf"][data-dev="' + k + '"]');
+        if (pt) { pt.style.background = 'linear-gradient(to left,' + col + ' 0 ' + pw + '%,#e9f1f4 ' + pw + '% 100%)'; }
+        if (ft) { ft.style.background = 'linear-gradient(to left,' + col + ' 0 ' + fw + '%,#e9f1f4 ' + fw + '% 100%)'; }
+        var pv = box.querySelector('[data-v="power"][data-dev="' + k + '"]');
+        var fv = box.querySelector('[data-v="perf"][data-dev="' + k + '"]');
+        if (pv) { pv.textContent = fmt(d.w, 0) + ' W'; pv.style.opacity = sel ? '1' : '.6'; }
+        if (fv) { fv.textContent = fmt(d.tf, d.tf < 10 ? 1 : 0) + ' TFLOPS'; fv.style.opacity = sel ? '1' : '.6'; }
+      }
+
+      var d = DEV[pick];
+      var secs = flops / (d.tf * 1e12);
+      var joules = secs * d.w;
+      var eff = d.tf * 1000 / d.w;   /* جيجافلوبس لكل واط */
+
+      var t;
+      if (secs < 90) { t = fmt(secs, 1) + ' ثانية'; }
+      else if (secs < 5400) { t = fmt(secs / 60, 0) + ' دقيقة'; }
+      else if (secs < 172800) { t = fmt(secs / 3600, 1) + ' ساعة'; }
+      else { t = fmt(secs / 86400, 1) + ' يوم'; }
+
+      var en;
+      if (joules < 1000) { en = fmt(joules, 0) + ' جول'; }
+      else if (joules < 3.6e6) { en = fmt(joules / 1000, 1) + ' كيلوجول'; }
+      else { en = fmt(joules / 3.6e6, 1) + ' كيلوواط-ساعة'; }
+
+      q('a-time').textContent = t;
+      q('a-energy').textContent = en;
+      q('a-eff').textContent = fmt(eff, eff < 100 ? 1 : 0) + ' GF/W';
+      q('accel-note').textContent = d.name + ' — دقة ' + d.prec + ': ' + d.note + ' الوقت والطاقة محسوبين بافتراض الوصول لقدرة الذروة، والبرامج الحقيقية أقل من كده.';
+    }
+    for (var i = 0; i < btns.length; i++) {
+      (function (b) {
+        on(b, 'click', function () {
+          pick = b.getAttribute('data-dev');
+          for (var j = 0; j < btns.length; j++) {
+            btns[j].setAttribute('aria-pressed', btns[j] === b ? 'true' : 'false');
+            btns[j].className = (btns[j] === b) ? 'chipbtn on' : 'chipbtn';
+          }
+          paint();
+        });
+      })(btns[i]);
+    }
+    on(job, 'input', paint); on(job, 'change', paint);
+    paint();
+  })();
+
+})();
+
+</script>
+</body>
+</html>
